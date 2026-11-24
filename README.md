@@ -24,7 +24,7 @@ Proyecto académico de **Lenguajes y Autómatas II**.
 | --- | --- | --- |
 | Intérprete Java | Implementado | Análisis, ejecución y excepciones por categoría |
 | Módulo 1 · Página principal | Implementado | Identidad visual, características, ejemplo y diseño adaptable |
-| Módulo 2 · Tutorial | Implementado | Siete lecciones, ejercicios, avance local y descarga de ejemplos |
+| Módulo 2 · Tutorial | Implementado | 18 lecciones graduales, lectura guiada, glosario y prácticas |
 | Módulo 3 · Editor y API | Pendiente | Ejecución real vía HTTP, consola e importación/exportación |
 
 **No se simula la ejecución en el navegador.** «Probar código» prepara el ejemplo para el futuro editor y muestra una vista de lectura. La ejecución web se integrará en el módulo 3.
@@ -82,17 +82,22 @@ Declara una melodía y la muestra tres veces en consola. Cada instrucción termi
 
 ## Tutorial interactivo
 
-1. Introducción y sintaxis básica.
-2. Tipos de datos y declaración de variables.
-3. Asignaciones y operadores.
-4. Expresiones aritméticas y comparaciones soportadas.
-5. Decisiones: `verso`, `puente` y `estribillo`.
-6. Repeticiones con `eco`.
-7. Entrada y salida con `escuchar` y `sonar`.
+El recorrido comienza desde cero: no presupone conocimientos de Java, programación o música. Se divide en cuatro etapas y **18 lecciones**:
 
-Cada lección incluye explicación, programa completo válido, copia, descarga `.mix`, salida esperada desplegable y pregunta con retroalimentación. Las salidas esperadas son referencias educativas identificadas como tales.
+| Etapa | Lecciones |
+| --- | --- |
+| Empieza desde cero | Qué es un programa; abrir, cerrar y terminar; mostrar con sonar; comentarios y nombres |
+| Guarda tus ideas | Primera variable; números; notas; ritmos; melodías; crear y actualizar |
+| Calcula y decide | Operaciones de dos valores; pila y operaciones anidadas; notas y MIDI; decisiones |
+| Combina y practica | Repeticiones; entrada por consola; lectura de errores; composición completa |
 
-El avance se guarda en el navegador y se puede reiniciar. No se requiere cuenta y los temas se pueden consultar en cualquier orden. La interfaz se adapta a pantallas pequeñas y permite navegar con teclado.
+Cada lección presenta un objetivo concreto, explicaciones en lenguaje cotidiano, analogías cuando ayudan y un programa completo. La **lectura guiada** desarma el código en fragmentos con pasos seleccionables; es una explicación educativa, no un simulador de ejecución.
+
+Un glosario consultable explica los símbolos y términos sin salir de la lección. Cada tema incorpora un error común, una práctica pequeña con solución desplegable y una pregunta con retroalimentación. Los ejemplos se pueden copiar, descargar como `.mix` o preparar para el futuro editor.
+
+Las salidas esperadas se identifican como referencias. La lección de errores diferencia léxico, sintaxis, significado, lógica y aritmética, y separa un fragmento incorrecto del programa corregido que sí se puede probar.
+
+El avance de esta edición se guarda por separado del tutorial original, porque sus contenidos y preguntas cambiaron. No se requiere cuenta ni completar temas para consultar otros. En pantallas pequeñas, el índice se puede desplegar; en escritorio permite recorrer las cuatro etapas.
 
 ## Arquitectura
 
@@ -119,7 +124,7 @@ Frontend: React 19, Vite 7 y Lucide React. Intérprete: Java 21 y ANTLR 4.9.2. *
 
 «Probar código» guarda un objeto con `id`, `title`, `code` e `input` en `sessionStorage`, bajo `melodix.editor-draft`, y navega a `#editor`. El futuro editor deberá recuperar ese borrador. El borrador pertenece a esa pestaña.
 
-El avance se guarda en `localStorage` bajo `melodix.tutorial-progress`. Si el navegador bloquea el almacenamiento, el estado se conserva durante la visita actual.
+El avance se guarda en `localStorage` bajo `melodix.tutorial-progress-v2`. Si el navegador bloquea el almacenamiento, el estado se conserva durante la visita actual.
 
 La siguiente etapa integrará una API Java para recibir código por HTTP y devolver los resultados o errores del intérprete original.
 
@@ -131,10 +136,12 @@ La siguiente etapa integrará una API Java para recibir código por HTTP y devol
 | Servidor local | HTTP 200 |
 | Página principal | Revisión en Chrome con ventana amplia y reducida |
 | Copia de código | Confirmación de copia al portapapeles |
-| Ejercicio del tutorial | Respuesta correcta y avance actualizado a 1/7 |
+| Ejercicio del tutorial | Respuesta correcta y avance guardado en la edición inicial |
 | Preparación para el editor | Código transferido y recuperado de la pestaña |
-| Siete ejemplos del tutorial | Ejecutados con lexer, parser y Visitor Java; salidas coincidentes |
+| Los 18 ejemplos del tutorial ampliado | Ejecutados con lexer, parser y Visitor Java; salidas coincidentes |
 | Ejemplo con `escuchar` | Ejecutado con entrada `Re4` |
+| Lectura guiada | Paso seleccionado cambia fragmento y explicación en Chrome |
+| Error ilustrativo | División entre cero: excepción y línea 2 verificadas con Java |
 
 GitHub Actions instala dependencias con `npm ci` y compila el frontend en pushes y pull requests. Esta comprobación web no sustituye las pruebas Java ni las futuras pruebas de integración con la API.
 

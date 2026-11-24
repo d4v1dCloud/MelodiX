@@ -1,111 +1,230 @@
+const program = (name, lines) => `${name} partitura >>\n${lines.map(line => line ? `  ${line}` : '').join('\n')}\n<<`;
+const step = (fragment, text) => ({ fragment, text });
+
+export const glossary = [
+  ['partitura', 'Un programa con nombre que contiene instrucciones. No necesitas saber música.'],
+  ['>> y <<', 'Abren y cierran un bloque: agrupan instrucciones. No significan mayor o menor aquí.'],
+  ['.', 'Termina una instrucción. No se añade después del cierre final de una partitura.'],
+  ['->', 'Guarda el valor de la izquierda en la variable de la derecha. Léelo «guardar en».'],
+  [':', 'Indica el tipo al crear una variable. Se omite cuando solo actualizas su valor.'],
+  ['sonar / escuchar', 'Mostrar un valor / pedir un valor por consola. sonar no reproduce audio.'],
+  [',', 'Separa los operandos y el comienzo de los operadores en una operación.'],
+  ['[ ] y |', 'En una melodía, los corchetes agrupan las notas y | las separa.'],
+  ['[a;b]', 'En una decisión, ; separa los dos valores que se comparan.'],
+  ['eco', 'Repite un bloque la cantidad de veces indicada entre corchetes.'],
+  ['~', 'Inicia un comentario de línea. ~| y |~ delimitan uno de varias líneas.'],
+  ['variable', 'Un nombre que permite guardar un valor y consultarlo después.'],
+  ['tipo', 'La clase de dato que acepta una variable: compas, nota, ritmo o melodia.'],
+  ['operando', 'Un valor con el que se calcula; en 5,2,+ los operandos son 5 y 2.'],
+  ['postfijo', 'Forma de escribir una operación con sus operadores al final.'],
+  ['MIDI', 'Número que representa la altura de una nota al calcular; Do4 corresponde a 60.'],
+];
+
 export const lessons = [
   {
-    id: 'introduccion', title: 'Tu primera partitura', category: 'Introducción y sintaxis',
-    intro: 'Un programa de MelodiX es una partitura: un nombre, la palabra partitura y un bloque de instrucciones. Los archivos usan la extensión .mix.',
-    points: ['Abre el bloque con >> y ciérralo con <<. Cada instrucción termina con un punto.', 'Los nombres de variables comienzan con una letra minúscula; después admiten letras, números y guion bajo.', 'Escribe comentarios de línea con ~ y comentarios de bloque entre ~| y |~. Las palabras reservadas y las notas distinguen mayúsculas.'],
-    code: `~ Mi primera partitura
-inicio partitura >>
-  Do4 sonar .
-<<`,
-    output: 'Do4', explanation: 'sonar muestra el valor en la consola; actualmente no reproduce audio.',
-    question: '¿Qué símbolo termina una instrucción?', options: [';', '.', ','], answer: 1,
-    feedback: 'El punto termina la instrucción. El cierre << termina el bloque, sin un punto adicional en una partitura.'
+    id: 'introduccion', group: '1. Empieza desde cero', category: 'Qué es un programa', title: 'Una receta de instrucciones',
+    goal: 'Reconocer dónde empieza y termina un programa.',
+    intro: 'Programar es escribir instrucciones que la computadora puede seguir. En MelodiX llamamos partitura a un programa. El nombre es musical, pero no necesitas conocimientos de música ni de otro lenguaje.',
+    analogy: 'Piensa en una receta: tiene un nombre y una lista de pasos. inicio es el nombre de nuestra receta; las instrucciones van dentro del bloque.',
+    points: ['Guarda el texto en un archivo terminado en .mix. No escribas las comillas que usamos al explicar palabras.', 'El programa se lee de arriba hacia abajo. En este primer ejemplo solo hay una instrucción.'],
+    code: program('inicio', ['Do4 sonar .']), output: 'Do4',
+    explanation: 'La consola muestra Do4. Los mensajes internos del intérprete se omiten en esta referencia para concentrarnos en sonar.',
+    steps: [step('inicio partitura >>', 'inicio es un nombre elegido por nosotros. partitura anuncia el programa. >> abre su lista de instrucciones.'), step('Do4 sonar .', 'Pide mostrar el valor Do4. El punto indica que esta instrucción terminó.'), step('<<', 'Cierra el programa. Este cierre final no lleva punto.')],
+    pitfall: 'partitura se escribe tal cual. inicio sí puede cambiarse por otro nombre que comience con minúscula.',
+    practice: 'Cambia el nombre inicio por miPrograma. ¿Cambiará la salida?', solution: 'No. miPrograma partitura >> conserva las mismas instrucciones y la salida sigue siendo Do4.',
+    question: '¿Qué contiene una partitura?', options: ['Una lista de instrucciones', 'Un archivo de audio obligatorio', 'Solo comentarios'], answer: 0, feedback: 'Una partitura organiza instrucciones. La temática musical es el vocabulario del lenguaje.'
   },
   {
-    id: 'tipos', title: 'Ponle nombre a tus ideas', category: 'Tipos y variables',
-    intro: 'Declara una variable escribiendo primero su valor, después la flecha, el nombre y su tipo: valor -> nombre : tipo .',
-    points: ['nota acepta Do, Re, Mi, Fa, Sol, La o Si, una alteración opcional (# o b) y una octava de 0 a 8. También acepta Silencio.', 'ritmo acepta redonda, blanca, negra, corchea o semicorchea. melodia es una secuencia no vacía de notas entre corchetes y separadas con |.', 'compas almacena números, incluidos decimales. Cada nombre solo puede declararse una vez por ejecución del archivo, incluso entre partituras.'],
-    code: `datos partitura >>
-  Do#4 -> tono : nota .
-  negra -> pulso : ritmo .
-  [Do4|Mi4|Sol4] -> frase : melodia .
-  3 -> vueltas : compas .
-  tono sonar .
-  pulso sonar .
-  frase sonar .
-  vueltas sonar .
-<<`,
-    output: 'Do#4\nnegra\n[Do4|Mi4|Sol4]\n3.0', explanation: 'Los números se representan como double en el intérprete. Una nota individual se conserva como texto.',
-    question: '¿Qué declaración es válida?', options: ['60 -> tono : nota .', 'Do4 -> tono : nota .', 'negra -> tono : nota .'], answer: 1,
-    feedback: 'nota requiere un nombre de nota válido. El número MIDI 60 no se transforma automáticamente en Do4.'
+    id: 'simbolos', group: '1. Empieza desde cero', category: 'Abrir, cerrar y terminar', title: 'Tres señales para orientarte',
+    goal: 'Distinguir >>, << y el punto sin confundirlos con comparaciones.',
+    intro: 'Un bloque es un grupo de instrucciones. >> abre el grupo y << lo cierra. El punto termina cada instrucción dentro del grupo.',
+    analogy: 'El bloque es una caja; >> abre la tapa, << la cierra y cada punto separa una tarea de la siguiente.',
+    points: ['Aquí >> y << no comparan números: son delimitadores.', 'Los espacios y saltos de línea ayudan a leer. Las palabras y los símbolos son los que definen la estructura.', 'La sangría no cambia la ejecución, pero deja claro qué instrucciones están dentro.'],
+    code: program('senales', ['Do4 sonar .', 'Re4 sonar .']), output: 'Do4\nRe4', explanation: 'Las dos instrucciones se ejecutan en el mismo orden en que están escritas.',
+    steps: [step('senales partitura >>', 'Se abre un solo bloque para toda la partitura.'), step('Do4 sonar .', 'Primera tarea completa: mostrar Do4.'), step('Re4 sonar .', 'Segunda tarea completa: mostrar Re4. No necesita otra apertura.'), step('<<', 'Un cierre completa el bloque que abrimos al principio.')],
+    pitfall: 'Si olvidas el punto de una instrucción o un cierre, tendrás un error de sintaxis: el programa ya no tiene la estructura esperada.',
+    practice: 'Agrega Mi4 sonar . antes de <<. ¿Dónde aparecerá Mi4?', solution: 'En la tercera línea de salida, después de Do4 y Re4.',
+    question: '¿Qué termina Do4 sonar .?', options: ['El punto', 'La palabra Do4', 'El salto de línea'], answer: 0, feedback: 'El punto termina la instrucción. El salto de línea solo facilita leerla.'
   },
   {
-    id: 'asignaciones', title: 'Cambia el valor, conserva el tipo', category: 'Asignaciones y operadores',
-    intro: 'Para actualizar una variable existente omite : tipo. Una asignación conserva el tipo con el que declaraste la variable.',
-    points: ['La variable destino debe existir antes de asignarle otro valor.', 'Los operadores aritméticos disponibles son +, -, * y /. La operación produce un número.', 'No puedes guardar el resultado numérico de una operación en una variable de tipo nota, ritmo o melodia.'],
-    code: `cambios partitura >>
-  2 -> vueltas : compas .
-  vueltas,1,+ -> vueltas .
-  vueltas sonar .
-  Do4 -> tono : nota .
-  Re4 -> tono .
-  tono sonar .
-<<`,
-    output: '3.0\nRe4', explanation: 'La primera flecha declara vueltas; la segunda actualiza su valor. Re4 también puede reemplazar una nota.',
-    question: '¿Cómo actualizas una variable vueltas que ya existe?', options: ['3 -> vueltas .', '3 -> vueltas : compas .', 'vueltas -> 3 .'], answer: 0,
-    feedback: 'Una asignación usa valor -> nombre . Repetir : compas intentaría declarar otra vez el mismo nombre.'
+    id: 'salida', group: '1. Empieza desde cero', category: 'Mostrar con sonar', title: 'Primero el valor, luego la acción',
+    goal: 'Leer valor sonar . sin buscar paréntesis ni una función de impresión.',
+    intro: 'Para mostrar algo, escribe primero lo que quieres mostrar y después sonar . La consola es la zona de texto donde aparecen los resultados.',
+    analogy: 'Léelo como «Do4, muéstrate». MelodiX coloca el dato antes de la acción.',
+    points: ['No necesitas print, System.out.println ni paréntesis: la forma propia es valor sonar .', 'Puedes mostrar notas y números directamente. Más adelante mostrarás valores guardados en variables.', 'sonar escribe texto; no activa bocinas ni genera un archivo de música.'],
+    code: program('mostrar', ['Do4 sonar .', '7 sonar .', 'Silencio sonar .']), output: 'Do4\n7.0\nSilencio', explanation: 'Los números del intérprete se representan como double; por eso 7 aparece como 7.0. Silencio es un valor, no la ausencia de una línea.',
+    steps: [step('Do4 sonar .', 'Do4 es el dato; sonar es la acción; . termina la instrucción.'), step('7 sonar .', 'La misma acción también puede mostrar un número.'), step('Silencio sonar .', 'El valor Silencio se imprime como texto. Su S debe ser mayúscula.')],
+    pitfall: 'sonar Do4 . invierte el orden requerido. El valor siempre va antes de sonar.',
+    practice: 'Reemplaza 7 por 12. ¿Qué línea cambia?', solution: 'Solo la segunda línea: mostrará 12.0.',
+    question: '¿Cómo muestras el número 5?', options: ['sonar(5);', 'sonar 5 .', '5 sonar .'], answer: 2, feedback: 'La instrucción es 5 sonar .: valor primero y acción después.'
   },
   {
-    id: 'expresiones', title: 'Calcula en orden postfijo', category: 'Expresiones aritméticas y comparaciones',
-    intro: 'MelodiX coloca los operandos al principio y los operadores al final. Para n operandos necesitas n − 1 operadores, escritos juntos.',
-    points: ['En 5,7,8,+- primero se calcula 7 + 8 y después 5 − 15. Puedes agrupar expresiones con paréntesis.', 'En operaciones y comparaciones, las notas se convierten a MIDI: Do4 vale 60 y Re4 vale 62. Silencio se convierte en 0.', 'Los ritmos y las melodías no son operandos numéricos. No hay valores booleanos ni operadores &&, || o !; las decisiones comparan dos expresiones numéricas.', 'Los literales no llevan signo negativo: usa una resta como 0,1,-. La división entre cero y los resultados no finitos detienen el programa.'],
-    code: `calculos partitura >>
-  5,7,8,+- sonar .
-  10,(3,1,-),/ sonar .
-  Do4,2,+ sonar .
-  0,1,- sonar .
-<<`,
-    output: '-10.0\n5.0\n62.0\n-1.0', explanation: '62.0 es un resultado numérico, no una nota Re4 almacenada como texto.',
-    question: '¿Cuál es el resultado de 5,7,8,+-?', options: ['4', '-10', '20'], answer: 1,
-    feedback: 'La pila toma 7 y 8 para sumar; después resta ese resultado a 5: 5 − (7 + 8) = −10.'
+    id: 'comentarios', group: '1. Empieza desde cero', category: 'Anotar y nombrar', title: 'Deja pistas para quien lee',
+    goal: 'Añadir comentarios y reconocer nombres válidos.',
+    intro: 'Un comentario explica el código a una persona. El intérprete lo ignora. Los nombres, en cambio, identifican programas o datos y deben respetar un formato.',
+    points: ['~ inicia un comentario hasta el final de la línea.', '~| abre un comentario de varias líneas; |~ lo termina.', 'Los nombres comienzan con una letra minúscula de a a z y continúan con letras, números o _. Por ejemplo: miPrograma y tono_2.', 'Las palabras reservadas como nota o sonar no se usan como nombres de variables. MelodiX distingue mayúsculas y minúsculas.'],
+    code: '~ Esta linea explica el programa\nnotasDeClase partitura >>\n  ~| Este comentario\n     ocupa dos lineas |~\n  Do4 sonar . ~ Mostramos una nota\n<<', output: 'Do4', explanation: 'Ningún comentario se imprime. Solo sonar produce esta salida.',
+    steps: [step('~ Esta linea explica el programa', 'Todo lo que sigue a ~ en esta línea es una nota para el lector.'), step('notasDeClase partitura >>', 'notasDeClase es válido: empieza con minúscula y contiene más letras.'), step('~| ... |~', 'Ambas líneas del comentario se ignoran hasta encontrar |~.'), step('Do4 sonar . ~ Mostramos una nota', 'La instrucción se ejecuta; su comentario final no.')],
+    pitfall: 'Tono y 2tono no cumplen la regla de los nombres. Usa tono o tono2.',
+    practice: 'Agrega un comentario que describa tu programa. ¿Se verá en la salida de sonar?', solution: 'No. El comentario documenta el texto fuente; no es una instrucción de salida.',
+    question: '¿Qué nombre es válido?', options: ['2tono', 'miTono_2', 'MiTono'], answer: 1, feedback: 'miTono_2 comienza con minúscula y el resto usa letras, números o guion bajo.'
   },
   {
-    id: 'decisiones', title: 'Elige el siguiente verso', category: 'Estructuras de decisión',
-    intro: 'Una decisión compara [izquierdo;derecho] y contiene tres rutas obligatorias. Solo se ejecuta la que corresponde a la comparación.',
-    points: ['verso se ejecuta si el izquierdo es menor que el derecho.', 'puente se ejecuta si ambos valores son iguales; estribillo si el izquierdo es mayor.', 'Cada ruta es un bloque >> ... << seguido por su nombre. La decisión completa termina con << acorde .'],
-    code: `rutas partitura >>
-  [Do4;Re4] >>
-    >>
-      Do4 sonar .
-    << verso
-    >>
-      Re4 sonar .
-    << puente
-    >>
-      Mi4 sonar .
-    << estribillo
-  << acorde .
-<<`,
-    output: 'Do4', explanation: 'Do4 vale 60 y Re4 vale 62. Como 60 < 62, se ejecuta únicamente verso.',
-    question: '¿Qué ruta ejecutaría [Re4;Re4]?', options: ['verso', 'puente', 'estribillo'], answer: 1,
-    feedback: 'Cuando ambas expresiones tienen el mismo valor numérico se ejecuta puente.'
+    id: 'tipos', group: '2. Guarda tus ideas', category: 'Tu primera variable', title: 'Una caja con nombre',
+    goal: 'Leer una declaración separando valor, flecha, nombre y tipo.',
+    intro: 'Una variable es un nombre que guarda un valor. Declararla significa crear esa variable e indicar qué clase de dato puede guardar.',
+    analogy: 'Imagina una caja llamada tono con la etiqueta nota. Puedes guardar una nota en ella y pedir su contenido usando el nombre tono.',
+    points: ['La forma es valor -> nombre : tipo . Léela de izquierda a derecha: «guardar este valor en este nombre, de este tipo».', '-> significa guardar en; no es una comparación. : introduce el tipo, no otro valor.', 'Los cuatro tipos son compas (número), nota (una nota), ritmo (una duración con nombre) y melodia (una secuencia de notas).'],
+    code: program('cajas', ['Do4 -> tono : nota .', 'tono sonar .']), output: 'Do4', explanation: 'La declaración crea tono; sonar consulta el contenido de esa variable.',
+    steps: [step('Do4', 'Es el valor inicial que vamos a guardar.'), step('-> tono', 'Guarda ese valor en una variable que llamamos tono.'), step(': nota .', 'Indica que tono acepta notas. El punto completa la declaración.'), step('tono sonar .', 'Busca el valor guardado en tono y lo muestra: Do4.')],
+    pitfall: 'tono sonar . falla si nunca declaraste tono. El programa no inventa variables al encontrarlas.',
+    practice: 'Cambia el nombre tono por miNota en ambas instrucciones.', solution: 'Do4 -> miNota : nota . y miNota sonar . muestran el mismo valor. Debes cambiar tanto la declaración como la consulta.',
+    question: 'En Do4 -> tono : nota ., ¿cuál es el nombre de la variable?', options: ['Do4', 'tono', 'nota'], answer: 1, feedback: 'Do4 es el valor, tono es el nombre y nota es el tipo.'
   },
   {
-    id: 'repeticiones', title: 'Haz que tu idea tenga eco', category: 'Estructuras de repetición',
-    intro: 'eco repite un bloque. Primero escribes el bloque y después la cantidad entre corchetes: >> instrucciones << [cantidad] eco .',
-    points: ['La cantidad debe ser un entero mayor que cero y no superar 2147483647. Usa cantidades pequeñas al practicar.', 'Puedes usar una variable o expresión para calcular la cantidad.', 'Las variables se comparten entre bloques. Decláralas fuera del eco: declarar el mismo nombre en cada vuelta causaría un error en la segunda repetición.'],
-    code: `repetir partitura >>
-  3 -> vueltas : compas .
-  [Do4|Mi4|Sol4] -> frase : melodia .
-  >>
-    frase sonar .
-  << [vueltas] eco .
-<<`,
-    output: '[Do4|Mi4|Sol4]\n[Do4|Mi4|Sol4]\n[Do4|Mi4|Sol4]', explanation: 'La melodía se declara una sola vez y el bloque la muestra tres veces.',
-    question: '¿Qué cantidad es válida para eco?', options: ['0', '1.5', '3'], answer: 2,
-    feedback: 'eco requiere un entero positivo. Cero, las cantidades negativas y los decimales se rechazan.'
+    id: 'numeros', group: '2. Guarda tus ideas', category: 'Números con compas', title: 'La etiqueta para los números',
+    goal: 'Guardar números enteros y decimales en compas.',
+    intro: 'Aunque su nombre sea musical, compas es el tipo numérico. Sirve para cantidades y resultados de operaciones.',
+    points: ['Usa un punto para decimales: 2.5. La coma se usa para operaciones, no como separador decimal.', 'El punto decimal va entre dígitos. El punto final de una instrucción sigue siendo necesario.', 'El tipo admite decimales, pero ciertos usos, como repetir con eco, exigirán un entero positivo.'],
+    code: program('cantidades', ['3 -> cantidad : compas .', '2.5 -> medida : compas .', 'cantidad sonar .', 'medida sonar .']), output: '3.0\n2.5', explanation: '3 y 2.5 son números válidos. La representación de un entero puede incluir .0.',
+    steps: [step('3 -> cantidad : compas .', 'Crea cantidad y guarda el número 3.'), step('2.5 -> medida : compas .', 'Crea otra variable numérica; 2.5 es un solo valor decimal.'), step('cantidad sonar .', 'Muestra 3.0.'), step('medida sonar .', 'Muestra 2.5. El punto final de la instrucción no se imprime.')],
+    pitfall: 'Do4 -> cantidad : compas . no es válido: una nota escrita como texto no es un número, aunque pueda convertirse para calcular.',
+    practice: 'Guarda 8.5 en una nueva variable llamada duracion y muéstrala.', solution: '8.5 -> duracion : compas .\nduracion sonar .',
+    question: '¿Qué valor puede guardarse directamente en compas?', options: ['negra', 'Do4', '2.5'], answer: 2, feedback: 'compas acepta valores numéricos como 2.5.'
   },
   {
-    id: 'entrada-salida', title: 'Escucha y comparte', category: 'Entrada y salida',
-    intro: 'sonar muestra un valor; escuchar solicita una línea de entrada y la guarda en una variable ya declarada.',
-    points: ['Escribe tono escuchar . para leer una nota y tono sonar . para mostrarla.', 'La entrada debe coincidir con el tipo del destino. Para nota escribe Do4 o Re#3, sin comillas, puntos ni espacios adicionales.', 'Si la entrada es un número, se convierte a double; en caso contrario se valida como texto. p y 60 no son entradas válidas para una nota.', 'Un error semántico, lógico o matemático muestra su causa y detiene la ejecución. El tutorial no ejecuta código en JavaScript.'],
-    code: `conversacion partitura >>
-  Do4 -> tono : nota .
-  tono escuchar .
-  tono sonar .
-<<`,
-    input: 'Re4', output: 'Re4', explanation: 'Este ejemplo requiere escribir Re4 cuando el intérprete pide la entrada. La línea indicada en un error corresponde a la instrucción escuchar del archivo.',
-    question: 'La variable tono es nota. ¿Qué entrada acepta escuchar?', options: ['p', '60', 'Re4'], answer: 2,
-    feedback: 'Re4 tiene el formato de una nota. p es texto incompatible y 60 se interpreta como un número.'
+    id: 'notas', group: '2. Guarda tus ideas', category: 'Escribir una nota', title: 'Nombre, alteración y octava',
+    goal: 'Construir una nota válida sin conocimientos musicales previos.',
+    intro: 'Una nota es un dato con un formato concreto. En Do4, Do es el nombre y 4 es la octava: un número de 0 a 8. No necesitas interpretar su sonido para usarla.',
+    points: ['Los nombres disponibles son Do, Re, Mi, Fa, Sol, La y Si. La primera letra va en mayúscula.', 'Puedes agregar # o b entre el nombre y la octava: Do#4 y Sib3. # representa sostenido; b representa bemol.', 'Silencio es un valor especial válido, con S mayúscula y sin octava. Las notas se escriben sin comillas.'],
+    code: program('alturas', ['Do#4 -> tono : nota .', 'tono sonar .', 'Sib3 sonar .', 'Silencio sonar .']), output: 'Do#4\nSib3\nSilencio', explanation: 'Estos valores cumplen el formato de nota. El programa muestra sus nombres.',
+    steps: [step('Do#4', 'Do es el nombre, # es la alteración opcional y 4 la octava.'), step('-> tono : nota .', 'La variable tono acepta ese dato porque es una nota válida.'), step('Sib3 sonar .', 'Si + b + 3 forma una nota válida.'), step('Silencio sonar .', 'El valor especial no lleva un dígito final.')],
+    pitfall: 'do4, Do9, Do y 60 no son valores válidos para una variable nota.',
+    practice: 'Escribe una variable llamada segundaNota que guarde Re3.', solution: 'Re3 -> segundaNota : nota .',
+    question: '¿Qué nota tiene un formato válido?', options: ['Do9', 'Re#3', 're3'], answer: 1, feedback: 'Re#3 usa un nombre permitido, una alteración opcional y una octava entre 0 y 8.'
+  },
+  {
+    id: 'ritmos', group: '2. Guarda tus ideas', category: 'Guardar un ritmo', title: 'Palabras con un tipo propio',
+    goal: 'Distinguir un ritmo de una nota y de un número.',
+    intro: 'Un ritmo se escribe con una de cinco palabras permitidas. Su tipo es distinto al de una nota y no se convierte automáticamente a número.',
+    points: ['Los valores válidos son redonda, blanca, negra, corchea y semicorchea.', 'Se escriben en minúsculas y sin comillas.', 'En este intérprete puedes guardarlos y mostrarlos; no puedes sumarlos, dividirlos ni compararlos como números.'],
+    code: program('duraciones', ['negra -> pulso : ritmo .', 'pulso sonar .', 'corchea sonar .']), output: 'negra\ncorchea', explanation: 'El ritmo se conserva como texto. No se interpreta como una duración numérica para la aritmética.',
+    steps: [step('negra -> pulso : ritmo .', 'Guarda la palabra negra en una variable de tipo ritmo.'), step('pulso sonar .', 'Consulta pulso y muestra negra.'), step('corchea sonar .', 'También puedes mostrar un ritmo directamente sin guardarlo.')],
+    pitfall: 'negra,2,+ no es válido: negra no es un operando numérico.',
+    practice: 'Crea otro ritmo llamado base con valor blanca.', solution: 'blanca -> base : ritmo .',
+    question: '¿Qué tipo corresponde a negra?', options: ['nota', 'compas', 'ritmo'], answer: 2, feedback: 'negra pertenece al conjunto de valores del tipo ritmo.'
+  },
+  {
+    id: 'melodias', group: '2. Guarda tus ideas', category: 'Agrupar notas', title: 'Una lista musical entre corchetes',
+    goal: 'Leer los corchetes y las barras de una melodia.',
+    intro: 'Una melodia guarda una secuencia de notas. Escribe [ para empezar, separa cada nota con | y termina con ].',
+    analogy: 'Es como una lista de elementos: los corchetes delimitan la lista y cada barra separa una nota de la siguiente.',
+    points: ['[Do4|Mi4|Sol4] contiene tres notas en ese orden.', 'Debe haber al menos una nota. Puedes incluir Silencio entre los elementos.', 'Una melodia es un valor distinto de una nota individual. Este intérprete no ofrece acceso por índice ni suma de melodías.'],
+    code: program('secuencias', ['[Do4|Silencio|Sol4] -> frase : melodia .', 'frase sonar .']), output: '[Do4|Silencio|Sol4]', explanation: 'sonar muestra la secuencia completa, no un archivo de audio.',
+    steps: [step('[Do4|Silencio|Sol4]', '[ abre la secuencia. | separa Do4, Silencio y Sol4. ] cierra la secuencia.'), step('-> frase : melodia .', 'Guarda la secuencia completa con el nombre frase.'), step('frase sonar .', 'Muestra el valor completo de frase, incluidos corchetes y separadores.')],
+    pitfall: 'Las notas de una melodía se separan con |, no con comas. [] no es una melodía válida.',
+    practice: 'Crea una melodía con solo Do4 y Re4.', solution: '[Do4|Re4] -> fraseCorta : melodia .',
+    question: '¿Cuál es una secuencia válida?', options: ['[Do4,Re4]', '[Do4|Re4]', '[]'], answer: 1, feedback: 'Las barras | separan notas; la secuencia debe contener al menos una.'
+  },
+  {
+    id: 'asignaciones', group: '2. Guarda tus ideas', category: 'Crear y después cambiar', title: 'La misma caja, un nuevo valor',
+    goal: 'Distinguir una declaración de una actualización.',
+    intro: 'La primera vez creas una variable con : tipo. Para cambiarla después, omites esa parte. La variable mantiene su nombre y su tipo.',
+    points: ['Crear: Do4 -> tono : nota . Actualizar: Re4 -> tono .', 'La nueva nota reemplaza a la anterior; la variable no guarda ambos valores.', 'No puedes declarar dos veces el mismo nombre. Los nombres se comparten entre los bloques y las partituras del mismo archivo.'],
+    code: program('cambiar', ['Do4 -> tono : nota .', 'tono sonar .', 'Re4 -> tono .', 'tono sonar .']), output: 'Do4\nRe4', explanation: 'La consulta anterior al cambio muestra Do4; la siguiente muestra Re4.',
+    steps: [step('Do4 -> tono : nota .', 'Crea tono. Antes de esta instrucción la variable no existía.'), step('tono sonar .', 'Muestra el valor inicial: Do4.'), step('Re4 -> tono .', 'Actualiza tono sin volver a declarar su tipo.'), step('tono sonar .', 'La misma consulta ahora devuelve el nuevo valor: Re4.')],
+    pitfall: 'Re4 -> tono : nota . después de declarar tono intenta crearla de nuevo y detiene el programa.',
+    practice: 'Después del último sonar, actualiza tono a Mi4 y muéstrala.', solution: 'Mi4 -> tono .\ntono sonar .',
+    question: 'tono ya existe. ¿Cómo cambias su valor a Mi4?', options: ['Mi4 -> tono .', 'Mi4 -> tono : nota .', 'nota tono = Mi4;'], answer: 0, feedback: 'La actualización omite : nota porque el tipo ya quedó definido al crear la variable.'
+  },
+  {
+    id: 'expresiones', group: '3. Calcula y decide', category: 'Una operación a la vez', title: '5,2,+ se lee «cinco más dos»',
+    goal: 'Escribir operaciones de dos valores en orden postfijo.',
+    intro: 'En MelodiX no escribimos 5 + 2 dentro de una instrucción. Escribimos 5,2,+: primero los valores y al final el operador. Esta forma se llama postfija.',
+    points: ['5 y 2 son operandos: los datos del cálculo. + es el operador: la acción matemática.', 'Para dos valores usa valor,valor,operador. También existen - (resta), * (multiplicación) y / (división).', 'En una resta o división importa el orden: el primer valor es el izquierdo; 5,2,- significa 5 − 2.', 'Los resultados son numéricos. Puedes mostrarlos con sonar o guardarlos en compas.'],
+    code: program('operar', ['5,2,+ sonar .', '5,2,- sonar .', '5,2,* sonar .', '5,2,/ -> resultado : compas .', 'resultado sonar .', '0,1,- sonar .']), output: '7.0\n3.0\n10.0\n2.5\n-1.0', explanation: 'La división usa números decimales. Un negativo se construye con una resta: 0,1,-.',
+    steps: [step('5,2,+ sonar .', 'Toma 5 y 2, suma y muestra 7.0.'), step('5,2,- sonar .', 'Resta el segundo valor al primero: 5 − 2 = 3.'), step('5,2,* sonar .', 'Multiplica los dos valores.'), step('5,2,/ -> resultado : compas .', 'Calcula 5 / 2 y guarda 2.5 en resultado.'), step('0,1,- sonar .', 'Escribe 0 − 1 para obtener un negativo; no uses -1 como literal.')],
+    pitfall: '5,+,2 y 5+2 no tienen la estructura de operación que acepta la gramática.',
+    practice: '¿Cómo guardarías 8 menos 3 en una nueva variable total?', solution: '8,3,- -> total : compas . El valor guardado sería 5.0.',
+    question: '¿Qué significa 8,2,/?', options: ['2 dividido entre 8', '8 dividido entre 2', '8 más 2'], answer: 1, feedback: 'El primer operando va a la izquierda de la operación: 8 / 2 = 4.'
+  },
+  {
+    id: 'pila', group: '3. Calcula y decide', category: 'Más de dos valores', title: 'Resuelve de adentro hacia afuera',
+    goal: 'Seguir una operación con varios valores sin adivinar su orden.',
+    intro: 'Cuando hay varios valores, el intérprete los guarda en una pila. Una pila es como un montón de platos: los últimos que pusiste son los primeros que retiras.',
+    points: ['En 5,7,8,+- se guardan 5, 7 y 8. El primer operador toma los dos últimos: 7 y 8.', 'Después de sumar, quedan 5 y 15. El siguiente operador calcula 5 − 15.', 'Para tres valores necesitas dos operadores. Los operadores van juntos: +-, sin una coma entre ellos.', 'Los paréntesis permiten construir un valor calculado: 10,(3,1,-),/ significa 10 dividido entre (3 − 1).'],
+    code: program('orden', ['5,7,8,+- sonar .', '10,(3,1,-),/ sonar .']), output: '-10.0\n5.0', explanation: 'No se resuelve 5 + 7 primero. El orden viene de los operadores postfijos y de la pila.',
+    steps: [step('5,7,8,', 'Pila inicial, de abajo hacia arriba: 5, 7, 8.'), step('+', 'Retira 8 y 7, calcula 7 + 8 y guarda 15. Ahora la pila tiene 5, 15.'), step('-', 'Retira 15 y 5, calcula 5 − 15. Solo queda −10.'), step('10,(3,1,-),/', 'Primero el paréntesis da 2. Después se calcula 10 / 2 = 5.')],
+    pitfall: '5,7,8,+,- tiene una coma extra entre operadores. La forma correcta de este cálculo es 5,7,8,+-.',
+    practice: 'Predice 2,3,4,*+. ¿Qué operación ocurre primero?', solution: 'Primero 3 × 4 = 12. Después 2 + 12 = 14. La salida será 14.0.',
+    question: 'Después del + en 5,7,8,+-, ¿qué valores quedan?', options: ['12 y 8', '5 y 15', 'Solo 20'], answer: 1, feedback: 'El primer operador suma los dos últimos valores (7 y 8); el 5 espera su turno.'
+  },
+  {
+    id: 'midi', group: '3. Calcula y decide', category: 'Calcular con notas', title: 'Una nota y su número no son el mismo dato',
+    goal: 'Entender por qué sumar a una nota produce un número.',
+    intro: 'Cuando una operación necesita números, el intérprete convierte una nota a su valor MIDI. MIDI es una numeración de alturas: Do4 vale 60, Do#4 vale 61 y Re4 vale 62.',
+    points: ['La conversión se usa para calcular o comparar. Mostrar Do4 directamente conserva el texto Do4.', 'Do4,2,+ da 62.0, pero el programa no transforma ese resultado de vuelta al texto Re4.', 'Guarda el resultado numérico en compas. Para actualizar una variable nota escribe una nota válida.', 'Cada octava suma 12: Do3 vale 48 y Do5 vale 72. # suma 1, b resta 1. Silencio vale 0 en operaciones.'],
+    code: program('conversion', ['Do4 -> tono : nota .', 'tono sonar .', 'tono,2,+ -> altura : compas .', 'altura sonar .', 'Re4 -> tono .', 'tono sonar .']), output: 'Do4\n62.0\nRe4', explanation: 'altura contiene un número y tono contiene una nota. Pueden representar la misma altura musical con tipos distintos.',
+    steps: [step('Do4 -> tono : nota .', 'tono guarda el texto de una nota.'), step('tono,2,+ -> altura : compas .', 'La operación convierte Do4 a 60, suma 2 y guarda el número 62.'), step('altura sonar .', 'Muestra 62.0. No aparece Re4 automáticamente.'), step('Re4 -> tono .', 'Para guardar una nota diferente, se asigna explícitamente Re4.')],
+    pitfall: 'tono,2,+ -> tono . falla si tono es nota: el resultado de la suma es numérico.',
+    practice: '¿Qué tipo debe tener una nueva variable que guarde Do4,1,-?', solution: 'compas: Do4,1,- -> alturaAnterior : compas . guarda 59.0.',
+    question: '¿Qué tipo de valor produce Do4,2,+?', options: ['Una melodia', 'Una nota Re4', 'Un número 62'], answer: 2, feedback: 'La aritmética produce un número. No hay conversión automática del resultado a una nota.'
+  },
+  {
+    id: 'decisiones', group: '3. Calcula y decide', category: 'Elegir entre tres caminos', title: 'Menor, igual o mayor',
+    goal: 'Leer cada bloque de una decisión y saber qué camino se ejecuta.',
+    intro: 'Una decisión elige un grupo de instrucciones según dos valores. [2;3] compara 2 con 3. El punto y coma separa los valores; no necesitas escribir <, == ni >.',
+    points: ['Si el izquierdo es menor, se ejecuta verso. Si es igual, puente. Si es mayor, estribillo.', 'Debes escribir los tres bloques, aunque solo uno se ejecute.', 'Los >> exteriores abren la decisión y cada pareja interior >> ... << delimita una ruta. << acorde . termina toda la decisión.', 'Solo se comparan números o notas convertidas a MIDI. No existen booleanos ni operadores &&, || o ! en esta gramática.'],
+    code: program('elegir', ['[2;3] >>', '  >>', '    Do4 sonar .', '  << verso', '  >>', '    Re4 sonar .', '  << puente', '  >>', '    Mi4 sonar .', '  << estribillo', '<< acorde .']), output: 'Do4', explanation: '2 es menor que 3. Se muestra Do4; las instrucciones de puente y estribillo se saltan.',
+    steps: [step('[2;3] >>', 'Compara el izquierdo (2) con el derecho (3) y abre la decisión.'), step('>> Do4 sonar . << verso', 'Ruta para «menor». Esta es la elegida en el ejemplo.'), step('>> Re4 sonar . << puente', 'Ruta para «igual». Está escrita, pero no se ejecuta ahora.'), step('>> Mi4 sonar . << estribillo', 'Ruta para «mayor». Tampoco se ejecuta ahora.'), step('<< acorde .', 'Cierra la decisión completa. Aún falta el último << que cierra la partitura.')],
+    pitfall: 'No elimines las rutas que no se ejecutan: la sintaxis exige las tres, en el orden verso, puente, estribillo.',
+    practice: 'Cambia solo [2;3] por [3;3] y después por [4;3].', solution: '[3;3] elige puente y muestra Re4. [4;3] elige estribillo y muestra Mi4.',
+    question: '¿Qué camino elige [5;2]?', options: ['verso', 'puente', 'estribillo'], answer: 2, feedback: '5 es mayor que 2, así que se ejecuta estribillo.'
+  },
+  {
+    id: 'repeticiones', group: '4. Combina y practica', category: 'Repetir con eco', title: 'Escribe una vez, repite varias',
+    goal: 'Encontrar el bloque que se repite y la cantidad de vueltas.',
+    intro: 'eco permite repetir un grupo de instrucciones. Primero escribes el bloque y después indicas cuántas veces se repite: >> instrucciones << [cantidad] eco .',
+    analogy: 'Es una receta que dice «haz estos pasos tres veces». Los pasos están dentro del bloque; la cantidad está después del cierre.',
+    points: ['La cantidad debe ser un entero positivo: 1, 2, 3… Cero, negativos y decimales no sirven.', 'Puedes usar un número, una variable o una expresión como cantidad. No superes 2147483647 y practica con cantidades pequeñas.', 'Declara las variables fuera del bloque repetido. Repetir la declaración crearía el mismo nombre otra vez y fallaría.'],
+    code: program('repetir', ['3 -> vueltas : compas .', '>>', '  Do4 sonar .', '<< [vueltas] eco .', 'Re4 sonar .']), output: 'Do4\nDo4\nDo4\nRe4', explanation: 'Solo Do4 sonar . está dentro del eco. Re4 sonar . queda fuera y se ejecuta una vez al terminar.',
+    steps: [step('3 -> vueltas : compas .', 'Guarda la cantidad antes de comenzar a repetir.'), step('>> Do4 sonar . <<', 'Este bloque contiene la única instrucción repetida.'), step('[vueltas] eco .', 'Lee vueltas (3) y ejecuta ese bloque tres veces.'), step('Re4 sonar .', 'Al terminar las repeticiones, continúa con la siguiente instrucción.')],
+    pitfall: 'El << de << [vueltas] eco . cierra el bloque repetido. El último << del archivo cierra la partitura. Son dos cierres con funciones distintas.',
+    practice: 'Cambia vueltas de 3 a 2. ¿Cuántas salidas habrá en total?', solution: 'Tres: Do4, Do4 y Re4. Re4 está fuera del bloque repetido.',
+    question: '¿Qué instrucción se repite en el ejemplo?', options: ['Solo Do4 sonar .', 'También Re4 sonar .', 'La declaración de vueltas'], answer: 0, feedback: 'El eco repite únicamente el bloque entre su >> y su <<.'
+  },
+  {
+    id: 'entrada-salida', group: '4. Combina y practica', category: 'Pedir un dato', title: 'La computadora también puede preguntar',
+    goal: 'Distinguir el código escrito en el archivo del dato escrito en consola.',
+    intro: 'escuchar pausa la ejecución para leer un dato de la consola. Primero declara una variable; después escribe su nombre seguido de escuchar .',
+    points: ['El archivo contiene tono escuchar .; cuando se solicita la entrada, tú escribes Re4 y presionas Enter.', 'En la consola no escribas una instrucción completa, comillas, un punto final ni espacios adicionales para la nota.', 'El valor debe coincidir con el tipo del destino. p y 60 no son entradas válidas para nota.', 'Para compas se espera un número; para ritmo una de sus cinco palabras; para melodia una secuencia como [Do4|Re4].'],
+    code: program('conversacion', ['Do4 -> tono : nota .', 'tono escuchar .', 'tono sonar .']), input: 'Re4', output: 'Re4', explanation: 'La salida depende de tu entrada. En esta prueba escribimos Re4. El valor inicial Do4 se reemplaza antes de mostrarse.',
+    steps: [step('Do4 -> tono : nota .', 'El archivo crea una variable nota con un valor inicial.'), step('tono escuchar .', 'El programa pide un dato y espera. Aquí todavía no se muestra la nota.'), step('Re4 (en la consola)', 'Tú escribes solo Re4 y Enter. Este texto no se agrega al archivo .mix.'), step('tono sonar .', 'Muestra el nuevo contenido guardado: Re4.')],
+    pitfall: 'Si escribes p, aparece ErrorSemanticoException porque p no cumple el tipo nota. La línea del error señala escuchar en tu archivo.',
+    practice: 'Usa Mi4 como entrada en lugar de Re4. ¿Qué cambiará?', solution: 'La salida será Mi4. No hace falta cambiar tono sonar . en el archivo.',
+    question: 'Cuando escuchar pide una nota, ¿qué debes escribir en la consola?', options: ['Re4 -> tono .', 'Re4', '"Re4"'], answer: 1, feedback: 'La entrada es solo el valor Re4; las instrucciones se quedan en el archivo .mix.'
+  },
+  {
+    id: 'errores', group: '4. Combina y practica', category: 'Entender un error', title: 'Lee la causa antes de corregir',
+    goal: 'Distinguir la estructura, el significado y los problemas matemáticos.',
+    intro: 'Un mensaje de error es una pista. Identifica su tipo, busca la línea indicada y revisa la causa. Los errores semánticos, lógicos y matemáticos detienen el programa en el primer problema.',
+    points: ['Léxico: aparece un carácter que el lenguaje no reconoce. Sintáctico: faltan símbolos o están en un orden incorrecto.', 'Semántico: la estructura se reconoce, pero usas una variable inexistente, repites una declaración o mezclas tipos incompatibles.', 'Matemático: por ejemplo, dividir entre cero o producir un resultado fuera del rango numérico. Lógico: por ejemplo, pedir cero repeticiones.', 'L5 significa línea 5 de tu archivo .mix. Las líneas del código Java de una traza de pila se refieren al intérprete.'],
+    code: program('corregido', ['10,2,/ -> resultado : compas .', 'resultado sonar .']), output: '5.0', explanation: 'Este es el ejemplo ya corregido: el divisor es 2 y el resultado se guarda en compas.',
+    steps: [step('10,2,/', 'Divide 10 entre 2. No se divide entre cero.'), step('-> resultado : compas .', 'Declara una variable numérica para guardar el resultado.'), step('resultado sonar .', 'Muestra 5.0 y termina sin errores.')],
+    errorExample: { code: '10,0,/ sonar .', message: 'ErrorMatematicoException: [Error Matematico L2] Division por cero.', fix: 'Cambia el divisor 0 por un valor distinto de cero. El ejemplo ejecutable de arriba utiliza 2.' },
+    pitfall: 'Un error impide alcanzar las instrucciones siguientes. Para comprobar otro caso, corrige el primero y vuelve a ejecutar.',
+    practice: 'Si el mensaje dice «Variable [tono] no declarada», ¿qué revisarías antes de sonar?', solution: 'Busca una declaración previa como Do4 -> tono : nota . y comprueba que usas el mismo nombre y las mismas mayúsculas.',
+    question: '¿Qué tipo de problema es guardar 7 en una variable nota?', options: ['Semántico: tipos incompatibles', 'Matemático: división entre cero', 'No hay problema'], answer: 0, feedback: '7 es un número. Una variable nota requiere un valor como Do4; la estructura puede ser correcta y el tipo incompatible.'
+  },
+  {
+    id: 'proyecto', group: '4. Combina y practica', category: 'Tu primera composición completa', title: 'Junta las piezas que ya conoces',
+    goal: 'Seguir un programa completo con variables, decisión y repetición.',
+    intro: 'Ahora combina lo aprendido: guarda una melodía y una cantidad, compara esa cantidad y repite la melodía si es menor que 4. No hay símbolos nuevos.',
+    points: ['Lee primero las declaraciones para saber qué contiene cada nombre.', 'Encuentra [vueltas;4] y decide qué ruta se ejecuta antes de leer sus instrucciones.', 'Dentro de verso hay otro bloque: el eco. La sangría ayuda a distinguir la partitura, la decisión y la repetición.', 'Cuando cierres el eco, continúa hasta << acorde . y después hasta el cierre final de la partitura.'],
+    code: program('miComposicion', ['[Do4|Mi4|Sol4] -> frase : melodia .', '2 -> vueltas : compas .', '[vueltas;4] >>', '  >>', '    >>', '      frase sonar .', '    << [vueltas] eco .', '  << verso', '  >>', '    Re4 sonar .', '  << puente', '  >>', '    Silencio sonar .', '  << estribillo', '<< acorde .']), output: '[Do4|Mi4|Sol4]\n[Do4|Mi4|Sol4]', explanation: '2 es menor que 4: se elige verso. Su eco muestra la melodía dos veces. Las otras rutas no se ejecutan.',
+    steps: [step('[Do4|Mi4|Sol4] -> frase : melodia .', 'Crea la secuencia que después se mostrará.'), step('2 -> vueltas : compas .', 'Guarda 2 como número de vueltas.'), step('[vueltas;4] >>', 'Compara 2 con 4. Se elige verso porque el izquierdo es menor.'), step('>> frase sonar . << [vueltas] eco .', 'Dentro de verso, ejecuta frase sonar . dos veces.'), step('<< verso … << acorde . … <<', 'Cierra la ruta, termina la decisión y finalmente la partitura.')],
+    pitfall: 'No necesitas leer todos los cierres como si fueran iguales: sigue el nivel de sangría y la palabra que sigue a cada <<.',
+    practice: 'Predice la salida si vueltas cambia a 4; después a 5. No modifiques las rutas.', solution: 'Con 4 se elige puente y aparece Re4 una vez. Con 5 se elige estribillo y aparece Silencio una vez. El eco solo existe dentro de verso.',
+    question: 'Con vueltas igual a 2, ¿cuántas veces se muestra frase?', options: ['Una', 'Dos', 'Cuatro'], answer: 1, feedback: 'Se entra a verso y su eco usa la cantidad 2. Ninguna otra ruta agrega salidas.'
   }
 ];

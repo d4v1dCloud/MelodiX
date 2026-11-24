@@ -1,0 +1,375 @@
+~ PRUEBAS: errores semanticos y logicos activos; mensajes con numero de linea.
+
+~ Los errores sintacticos originales quedan comentados para permitir la ejecucion.
+operaciones partitura >>
+
+  ~ Si se descomenta, falla porque sobra la coma entre + y *; esta gramatica coloca los operadores juntos.
+
+  ~ 20,8,6,3,2,+,*/- -> resultado : compas .
+  5,Do4,+ -> resultado2 : compas .
+
+<<
+
+operaciones partitura >>
+
+  ~ Si se descomenta, falla porque hay cinco operandos y solo tres operadores; se necesitan cuatro.
+
+  ~ 20,8,6,3,2,+*/ -> resultado : compas .
+
+<<
+
+~ Partitura con comparacion de tres rutas y eco por cantidad.
+sesion partitura >>
+  Do4 -> tonoPrincipal : nota .
+  negra -> pulso : ritmo .
+  [Do4|Mi4|Sol4] -> frase : melodia .
+  3 -> compases : compas .
+  5,7,8,+- -> balance : compas .
+
+  ~ Esta entrada esta comentada para no detener las pruebas; si se activa, escribe una nota valida como Do4.
+
+  tonoPrincipal escuchar .
+
+  ~ Error semantico: Do4 se convierte a MIDI 60 y el resultado es 62, un numero; tonoPrincipal fue declarada como nota.
+  ~ tonoPrincipal,2,+ -> tonoPrincipal .
+
+  ~ Compara notas mediante sus valores MIDI: menor, igual o mayor que Re4.
+  [tonoPrincipal;Re4] >>
+    >>
+
+      ~ La resta devuelve un numero MIDI; se guarda en una variable de tipo compas.
+      tonoPrincipal,1,- -> tonoCalculado : compas .
+      tonoCalculado sonar .
+    << verso
+    >>
+      frase sonar .
+    << puente
+    >>
+      Silencio sonar .
+    << estribillo
+  << acorde .
+
+  >>
+    frase sonar .
+  << [compases] eco .
+
+  balance sonar .
+
+<<
+
+operaciones partitura >>
+  20,8,6,3,2,+*/- -> resultado : compas .
+  resultado sonar .
+
+<<
+
+~ DECLARACIONES DUPLICADAS Y TIPOS INCOMPATIBLES
+tiposInvalidos partitura >>
+    Do4 -> protegidanota : nota .
+    negra -> protegidaritmo : ritmo .
+    7 -> protegidacompas : compas .
+    [Do4|Re4] -> protegidamelodia : melodia .
+
+    ~ [protegidanota] ya fue declarada; no puede declararse otra vez aunque el tipo y el valor coincidan.
+    Do4 -> protegidanota : nota . ~ ESPERA: semantico
+
+    ~ Se intenta guardar un ritmo en [invalidanotaritmo], que exige una nota musical; los tipos son incompatibles.
+    negra -> invalidanotaritmo : nota . ~ ESPERA: semantico
+
+    ~ Se intenta guardar un ritmo en [protegidanota], que exige una nota musical; los tipos son incompatibles.
+    negra -> protegidanota . ~ ESPERA: semantico
+
+    ~ Se intenta guardar un numero en [invalidanotacompas], que exige una nota musical; los tipos son incompatibles.
+    7 -> invalidanotacompas : nota . ~ ESPERA: semantico
+
+    ~ Se intenta guardar un numero en [protegidanota], que exige una nota musical; los tipos son incompatibles.
+    7 -> protegidanota . ~ ESPERA: semantico
+
+    ~ Se intenta guardar una secuencia de notas en [invalidanotamelodia], que exige una nota musical; los tipos son incompatibles.
+    [Do4|Re4] -> invalidanotamelodia : nota . ~ ESPERA: semantico
+
+    ~ Se intenta guardar una secuencia de notas en [protegidanota], que exige una nota musical; los tipos son incompatibles.
+    [Do4|Re4] -> protegidanota . ~ ESPERA: semantico
+
+    ~ [protegidaritmo] ya fue declarada; no puede declararse otra vez aunque el tipo y el valor coincidan.
+    negra -> protegidaritmo : ritmo . ~ ESPERA: semantico
+
+    ~ Se intenta guardar una nota musical en [invalidaritmonota], que exige un ritmo; los tipos son incompatibles.
+    Do4 -> invalidaritmonota : ritmo . ~ ESPERA: semantico
+
+    ~ Se intenta guardar una nota musical en [protegidaritmo], que exige un ritmo; los tipos son incompatibles.
+    Do4 -> protegidaritmo . ~ ESPERA: semantico
+
+    ~ Se intenta guardar un numero en [invalidaritmocompas], que exige un ritmo; los tipos son incompatibles.
+    7 -> invalidaritmocompas : ritmo . ~ ESPERA: semantico
+
+    ~ Se intenta guardar un numero en [protegidaritmo], que exige un ritmo; los tipos son incompatibles.
+    7 -> protegidaritmo . ~ ESPERA: semantico
+
+    ~ Se intenta guardar una secuencia de notas en [invalidaritmomelodia], que exige un ritmo; los tipos son incompatibles.
+    [Do4|Re4] -> invalidaritmomelodia : ritmo . ~ ESPERA: semantico
+
+    ~ Se intenta guardar una secuencia de notas en [protegidaritmo], que exige un ritmo; los tipos son incompatibles.
+    [Do4|Re4] -> protegidaritmo . ~ ESPERA: semantico
+
+    ~ [protegidacompas] ya fue declarada; no puede declararse otra vez aunque el tipo y el valor coincidan.
+    7 -> protegidacompas : compas . ~ ESPERA: semantico
+
+    ~ Se intenta guardar una nota musical en [invalidacompasnota], que exige un numero; los tipos son incompatibles.
+    Do4 -> invalidacompasnota : compas . ~ ESPERA: semantico
+
+    ~ Se intenta guardar una nota musical en [protegidacompas], que exige un numero; los tipos son incompatibles.
+    Do4 -> protegidacompas . ~ ESPERA: semantico
+
+    ~ Se intenta guardar un ritmo en [invalidacompasritmo], que exige un numero; los tipos son incompatibles.
+    negra -> invalidacompasritmo : compas . ~ ESPERA: semantico
+
+    ~ Se intenta guardar un ritmo en [protegidacompas], que exige un numero; los tipos son incompatibles.
+    negra -> protegidacompas . ~ ESPERA: semantico
+
+    ~ Se intenta guardar una secuencia de notas en [invalidacompasmelodia], que exige un numero; los tipos son incompatibles.
+    [Do4|Re4] -> invalidacompasmelodia : compas . ~ ESPERA: semantico
+
+    ~ Se intenta guardar una secuencia de notas en [protegidacompas], que exige un numero; los tipos son incompatibles.
+    [Do4|Re4] -> protegidacompas . ~ ESPERA: semantico
+
+    ~ [protegidamelodia] ya fue declarada; no puede declararse otra vez aunque el tipo y el valor coincidan.
+    [Do4|Re4] -> protegidamelodia : melodia . ~ ESPERA: semantico
+
+    ~ Se intenta guardar una nota musical en [invalidamelodianota], que exige una secuencia de notas; los tipos son incompatibles.
+    Do4 -> invalidamelodianota : melodia . ~ ESPERA: semantico
+
+    ~ Se intenta guardar una nota musical en [protegidamelodia], que exige una secuencia de notas; los tipos son incompatibles.
+    Do4 -> protegidamelodia . ~ ESPERA: semantico
+
+    ~ Se intenta guardar un ritmo en [invalidamelodiaritmo], que exige una secuencia de notas; los tipos son incompatibles.
+    negra -> invalidamelodiaritmo : melodia . ~ ESPERA: semantico
+
+    ~ Se intenta guardar un ritmo en [protegidamelodia], que exige una secuencia de notas; los tipos son incompatibles.
+    negra -> protegidamelodia . ~ ESPERA: semantico
+
+    ~ Se intenta guardar un numero en [invalidamelodiacompas], que exige una secuencia de notas; los tipos son incompatibles.
+    7 -> invalidamelodiacompas : melodia . ~ ESPERA: semantico
+
+    ~ Se intenta guardar un numero en [protegidamelodia], que exige una secuencia de notas; los tipos son incompatibles.
+    7 -> protegidamelodia . ~ ESPERA: semantico
+
+<<
+
+~ VARIABLES NO DECLARADAS EN DISTINTOS CONTEXTOS
+variablesInvalidas partitura >>
+
+    ~ Se consulta [ausenteSalida] sin haberla declarado; no hay un valor que leer o usar en la expresion.
+    ausenteSalida sonar . ~ ESPERA: semantico
+
+    ~ Se consulta [ausenteInicial] sin haberla declarado; no hay un valor que leer o usar en la expresion.
+    ausenteInicial -> copia : compas . ~ ESPERA: semantico
+
+    ~ Se consulta [ausenteIzq] sin haberla declarado; no hay un valor que leer o usar en la expresion.
+    ausenteIzq,2,+ sonar . ~ ESPERA: semantico
+
+    ~ Se consulta [ausenteDer] sin haberla declarado; no hay un valor que leer o usar en la expresion.
+    2,ausenteDer,* sonar . ~ ESPERA: semantico
+
+    ~ Se consulta [ausenteAnidada] sin haberla declarado; no hay un valor que leer o usar en la expresion.
+    (ausenteAnidada,1,+),2,* sonar . ~ ESPERA: semantico
+
+    ~ [destinoAusente] no fue declarada; una asignacion sin : tipo no puede crear una variable.
+    Do4 -> destinoAusente . ~ ESPERA: semantico
+
+    ~ [destinoMelodiaAusente] no fue declarada; una asignacion sin : tipo no puede crear una variable.
+    [Do4|Re4] -> destinoMelodiaAusente . ~ ESPERA: semantico
+
+    ~ [entradaAusente] no fue declarada; escuchar requiere un destino existente y falla antes de pedir entrada.
+    entradaAusente escuchar . ~ ESPERA: semantico
+
+<<
+
+~ OPERACIONES CON RITMOS Y MELODIAS
+operandosInvalidos partitura >>
+
+    ~ La operacion recibe un ritmo; la aritmetica solo acepta numeros o notas convertidas a MIDI.
+    negra,2,+ sonar . ~ ESPERA: semantico
+
+    ~ La operacion recibe un ritmo; la aritmetica solo acepta numeros o notas convertidas a MIDI.
+    negra,2,- sonar . ~ ESPERA: semantico
+
+    ~ La operacion recibe un ritmo; la aritmetica solo acepta numeros o notas convertidas a MIDI.
+    negra,2,* sonar . ~ ESPERA: semantico
+
+    ~ La operacion recibe un ritmo; la aritmetica solo acepta numeros o notas convertidas a MIDI.
+    negra,2,/ sonar . ~ ESPERA: semantico
+
+    ~ La operacion recibe un ritmo; la aritmetica solo acepta numeros o notas convertidas a MIDI.
+    blanca,2,+ sonar . ~ ESPERA: semantico
+
+    ~ La operacion recibe un ritmo; la aritmetica solo acepta numeros o notas convertidas a MIDI.
+    blanca,2,- sonar . ~ ESPERA: semantico
+
+    ~ La operacion recibe un ritmo; la aritmetica solo acepta numeros o notas convertidas a MIDI.
+    blanca,2,* sonar . ~ ESPERA: semantico
+
+    ~ La operacion recibe un ritmo; la aritmetica solo acepta numeros o notas convertidas a MIDI.
+    blanca,2,/ sonar . ~ ESPERA: semantico
+
+    ~ La operacion recibe un ritmo; la aritmetica solo acepta numeros o notas convertidas a MIDI.
+    corchea,2,+ sonar . ~ ESPERA: semantico
+
+    ~ La operacion recibe un ritmo; la aritmetica solo acepta numeros o notas convertidas a MIDI.
+    corchea,2,- sonar . ~ ESPERA: semantico
+
+    ~ La operacion recibe un ritmo; la aritmetica solo acepta numeros o notas convertidas a MIDI.
+    corchea,2,* sonar . ~ ESPERA: semantico
+
+    ~ La operacion recibe un ritmo; la aritmetica solo acepta numeros o notas convertidas a MIDI.
+    corchea,2,/ sonar . ~ ESPERA: semantico
+
+    ~ La operacion recibe una secuencia de notas; la aritmetica solo acepta numeros o notas convertidas a MIDI.
+    protegidamelodia,2,+ sonar . ~ ESPERA: semantico
+
+    ~ La operacion recibe una secuencia de notas; la aritmetica solo acepta numeros o notas convertidas a MIDI.
+    protegidamelodia,2,- sonar . ~ ESPERA: semantico
+
+    ~ La operacion recibe una secuencia de notas; la aritmetica solo acepta numeros o notas convertidas a MIDI.
+    protegidamelodia,2,* sonar . ~ ESPERA: semantico
+
+    ~ La operacion recibe una secuencia de notas; la aritmetica solo acepta numeros o notas convertidas a MIDI.
+    protegidamelodia,2,/ sonar . ~ ESPERA: semantico
+
+<<
+
+~ DECISIONES CON VALORES INVALIDOS
+decisionesInvalidas partitura >>
+
+    ~ La comparacion consulta [ausenteDecision], que no fue declarada; no puede elegirse una rama.
+    [ausenteDecision;1] >> >> 101 sonar . << verso >> 102 sonar . << puente >> 103 sonar . << estribillo << acorde . ~ ESPERA: semantico
+
+    ~ La comparacion consulta [ausenteDecisionDer], que no fue declarada; no puede elegirse una rama.
+    [1;ausenteDecisionDer] >> >> 101 sonar . << verso >> 102 sonar . << puente >> 103 sonar . << estribillo << acorde . ~ ESPERA: semantico
+
+    ~ La comparacion [negra;1] usa un ritmo o una melodia; el visitor solo compara numeros o notas convertidas a MIDI.
+    [negra;1] >> >> 101 sonar . << verso >> 102 sonar . << puente >> 103 sonar . << estribillo << acorde . ~ ESPERA: semantico
+
+    ~ La comparacion [1;blanca] usa un ritmo o una melodia; el visitor solo compara numeros o notas convertidas a MIDI.
+    [1;blanca] >> >> 101 sonar . << verso >> 102 sonar . << puente >> 103 sonar . << estribillo << acorde . ~ ESPERA: semantico
+
+    ~ La comparacion [protegidamelodia;1] usa un ritmo o una melodia; el visitor solo compara numeros o notas convertidas a MIDI.
+    [protegidamelodia;1] >> >> 101 sonar . << verso >> 102 sonar . << puente >> 103 sonar . << estribillo << acorde . ~ ESPERA: semantico
+
+    ~ La comparacion [1;protegidamelodia] usa un ritmo o una melodia; el visitor solo compara numeros o notas convertidas a MIDI.
+    [1;protegidamelodia] >> >> 101 sonar . << verso >> 102 sonar . << puente >> 103 sonar . << estribillo << acorde . ~ ESPERA: semantico
+
+    ~ No puede evaluarse la comparacion: el divisor es 0 y se intenta dividir entre cero.
+    [1,0,/;1] >> >> 101 sonar . << verso >> 102 sonar . << puente >> 103 sonar . << estribillo << acorde . ~ ESPERA: logico
+
+    ~ No puede evaluarse la comparacion: el divisor es 0 y se intenta dividir entre cero.
+    [1;1,0,/] >> >> 101 sonar . << verso >> 102 sonar . << puente >> 103 sonar . << estribillo << acorde . ~ ESPERA: logico
+
+<<
+
+~ REPETICIONES CON TIPOS Y CANTIDADES INVALIDAS
+ecosInvalidos partitura >>
+
+    ~ [ausenteCantidad] no existe, por lo que no se puede calcular la cantidad de repeticiones.
+    >> 201 sonar . << [ausenteCantidad] eco . ~ ESPERA: semantico
+
+    ~ La cantidad del eco es un ritmo o una melodia; se requiere un valor numerico entero positivo.
+    >> 201 sonar . << [negra] eco . ~ ESPERA: semantico
+
+    ~ La cantidad del eco es un ritmo o una melodia; se requiere un valor numerico entero positivo.
+    >> 201 sonar . << [protegidamelodia] eco . ~ ESPERA: semantico
+
+    ~ Este proyecto exige al menos una repeticion; cero se considera una cantidad invalida.
+    >> 201 sonar . << [0] eco . ~ ESPERA: logico
+
+    ~ La cantidad tiene decimales; el eco exige un entero y no trunca automaticamente el valor.
+    >> 201 sonar . << [0.5] eco . ~ ESPERA: logico
+
+    ~ La cantidad tiene decimales; el eco exige un entero y no trunca automaticamente el valor.
+    >> 201 sonar . << [1.5] eco . ~ ESPERA: logico
+
+    ~ 0 - 1 produce -1; no se permite repetir un bloque una cantidad negativa de veces.
+    >> 201 sonar . << [0,1,-] eco . ~ ESPERA: logico
+
+    ~ 2 - 2 produce 0; este proyecto exige una cantidad de repeticiones mayor que cero.
+    >> 201 sonar . << [2,2,-] eco . ~ ESPERA: logico
+
+    ~ La cantidad supera 2147483647, limite del int usado por el contador del eco.
+    >> 201 sonar . << [2147483648] eco . ~ ESPERA: logico
+
+    ~ La cantidad supera 2147483647, limite del int usado por el contador del eco.
+    >> 201 sonar . << [999999999999] eco . ~ ESPERA: logico
+
+    ~ No puede calcularse la cantidad del eco: el divisor es 0 y se divide entre cero.
+    >> 201 sonar . << [1,0,/] eco . ~ ESPERA: logico
+
+    ~ El eco se ejecuta una vez, pero dentro se consulta [ausenteDentroEco], que no fue declarada.
+    >> ausenteDentroEco sonar . ~ ESPERA: semantico
+    << [1] eco .
+
+    ~ La cantidad del eco es valida, pero dentro del bloque se intenta dividir 1 entre 0.
+    >> 1,0,/ sonar . ~ ESPERA: logico
+    << [1] eco .
+
+<<
+
+~ DIVISION POR CERO LITERAL, CALCULADO, VARIABLE Y SILENCIO
+divisionesInvalidas partitura >>
+    0 -> divisorCero : compas .
+
+    ~ Division por cero: el divisor es 0; la instruccion se cancela sin guardar un resultado falso.
+    0,0,/ sonar . ~ ESPERA: logico
+
+    ~ Division por cero: el divisor es 0; la instruccion se cancela sin guardar un resultado falso.
+    10,0,/ sonar . ~ ESPERA: logico
+
+    ~ Division por cero: divisorCero contiene 0; la instruccion se cancela sin guardar un resultado falso.
+    10,divisorCero,/ sonar . ~ ESPERA: logico
+
+    ~ Division por cero: 3 - 3 produce 0 y queda como divisor; la instruccion se cancela sin guardar un resultado falso.
+    10,(3,3,-),/ sonar . ~ ESPERA: logico
+
+    ~ Division por cero: el divisor es 0; la instruccion se cancela sin guardar un resultado falso.
+    (5,0,/),2,+ sonar . ~ ESPERA: logico
+
+    ~ Division por cero: Silencio se convierte en 0 en este visitor; la instruccion se cancela sin guardar un resultado falso.
+    10,Silencio,/ sonar . ~ ESPERA: logico
+
+    ~ Division por cero: el divisor es 0; la instruccion se cancela sin guardar un resultado falso.
+    10,0,/ -> protegidacompas . ~ ESPERA: logico
+
+    ~ Division por cero: el divisor es 0; la instruccion se cancela sin guardar un resultado falso.
+    10,0,/ -> nuevaDivision : compas . ~ ESPERA: logico
+
+<<
+
+~ LITERALES Y RESULTADOS FUERA DEL RANGO DE DOUBLE
+rangoInvalido partitura >>
+
+    ~ Este literal supera el rango finito de double; Java lo convierte en infinito y el visitor lo rechaza.
+    9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 sonar . ~ ESPERA: logico
+    100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 -> numeroGrande : compas .
+
+    ~ 10^200 por 10^200 produce 10^400, fuera del rango finito de double; no se imprime ni guarda ese resultado.
+    numeroGrande,numeroGrande,* sonar . ~ ESPERA: logico
+
+    ~ 10^200 por 10^200 produce 10^400, fuera del rango finito de double; no se imprime ni guarda ese resultado.
+    numeroGrande,numeroGrande,* -> desbordado : compas . ~ ESPERA: logico
+
+    ~ 10^200 por 10^200 produce 10^400, fuera del rango finito de double; no se imprime ni guarda ese resultado.
+    numeroGrande,numeroGrande,* -> protegidacompas . ~ ESPERA: logico
+
+<<
+
+~ CONTROL: LAS VARIABLES CONSERVAN SU VALOR Y LA EJECUCION CONTINUA
+continuacionValida partitura >>
+    protegidanota sonar .
+    protegidaritmo sonar .
+    protegidacompas sonar .
+    protegidamelodia sonar .
+    2,3,4,*+ sonar .
+    Do4,2,+ sonar .
+    10,3,2,-- sonar .
+    999 sonar .
+
+<<

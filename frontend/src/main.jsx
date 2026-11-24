@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Music2, Code2, Layers3, Repeat2, Terminal, Copy, Check, Menu, X, BookOpen, Download, GitBranch } from 'lucide-react';
 import './styles.css';
+import Tutorial, { DRAFT_KEY } from './Tutorial';
+import './tutorial.css';
 
 export const example = `~ Tu primera composición
 inicio partitura >>
@@ -33,15 +35,18 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState('');
-  const [module, setModule] = useState('');
+  const [isTutorial, setIsTutorial] = useState(() => location.hash.startsWith('#tutorial'));
+  const [draft, setDraft] = useState(() => { try { return JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); } catch { return null; } });
+  const [draftNotice, setDraftNotice] = useState('');
   const dialog = useRef(null);
   const copyTimer = useRef(null);
   useEffect(() => () => clearTimeout(copyTimer.current), []);
   useEffect(() => {
     const syncRoute = () => {
       const route = location.hash.slice(1);
-      if (route === 'tutorial' || route === 'editor') {
-        setModule(route);
+      setIsTutorial(route === 'tutorial' || route.startsWith('tutorial/'));
+      setMenuOpen(false);
+      if (route === 'editor') {
         setMenuOpen(false);
         if (!dialog.current.open) dialog.current.showModal();
       } else if (dialog.current.open) dialog.current.close();
@@ -64,7 +69,14 @@ function App() {
     const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'primera-composicion.mix'; anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  function closeModule() { dialog.current.close(); if (['#tutorial', '#editor'].includes(location.hash)) history.replaceState(null, '', '#inicio'); }
+  function closeModule() { dialog.current.close(); if (location.hash === '#editor') { const target = draft ? '#tutorial/' + draft.id : '#inicio'; history.replaceState(null, '', target); setIsTutorial(Boolean(draft)); } }
+  function prepareExample(lesson) {
+    const nextDraft = { id: lesson.id, code: lesson.code, input: lesson.input || '', title: lesson.title };
+    setDraft(nextDraft);
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(nextDraft)); setDraftNotice('Ejemplo guardado en esta pestaña para el módulo 3.'); }
+    catch { setDraftNotice('Ejemplo preparado durante esta visita; el navegador no permitió guardarlo.'); }
+    location.hash = 'editor';
+  }
 
   return <>
     <a className="skip-link" href="#contenido">Saltar al contenido</a>
@@ -80,6 +92,7 @@ function App() {
     </div></header>
 
     <main id="contenido">
+      {isTutorial ? <Tutorial Highlight={Highlight} onTry={prepareExample} /> : <>
       <section className="hero"><div className="container hero-grid">
         <div className="hero-copy"><span className="eyebrow"><span className="tiny-wave" aria-hidden="true">▂▅▃▇▂</span> PROGRAMACIÓN CON ACENTO MUSICAL</span>
           <h1>Tu código<br />tiene <span>ritmo.</span></h1>
@@ -108,11 +121,12 @@ function App() {
         <div className="code-card"><div className="code-toolbar"><span><span className="window-dots" aria-hidden="true"><i /><i /><i /></span><span>primera-composicion.mix</span></span><button onClick={copyCode} aria-label="Copiar código de ejemplo">{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? 'Copiado' : 'Copiar'}</button></div><pre tabIndex="0" aria-label="Código de ejemplo en MelodiX"><code><Highlight text={example} /></code></pre><div className="code-footer"><span>MelodiX <span className="separator">/</span> Ejemplo de sintaxis</span><button onClick={downloadExample}><Download size={15} /> Descargar .mix</button></div><span className="sr-only" role="status">{copied ? 'Código copiado al portapapeles.' : copyError}</span>{copyError && <p className="copy-error">{copyError}</p>}</div>
       </div></section>
 
-      <section className="container explore-section"><div className="explore-banner"><div><span className="eyebrow">EL SIGUIENTE COMPÁS</span><h2>De la curiosidad<br />a tu primera partitura.</h2><p>Descubre la sintaxis y prepara tus propias ideas en MelodiX.</p></div><div className="explore-actions"><a className="button primary" href="#tutorial"><BookOpen size={18} /> Explorar tutorial</a><a className="button secondary" href="#editor"><Code2 size={18} /> Ir al editor</a><span>Tutorial y editor: próximos módulos.</span></div><span className="banner-note" aria-hidden="true">𝄞</span></div></section>
+      <section className="container explore-section"><div className="explore-banner"><div><span className="eyebrow">EL SIGUIENTE COMPÁS</span><h2>De la curiosidad<br />a tu primera partitura.</h2><p>Descubre la sintaxis y prepara tus propias ideas en MelodiX.</p></div><div className="explore-actions"><a className="button primary" href="#tutorial"><BookOpen size={18} /> Explorar tutorial</a><a className="button secondary" href="#editor"><Code2 size={18} /> Ir al editor</a><span>Tutorial disponible · Editor próximamente.</span></div><span className="banner-note" aria-hidden="true">𝄞</span></div></section>
+      </>}
     </main>
     <footer className="container footer"><Logo small /><p>Un lenguaje para aprender. Una idea para componer.</p><a href="#inicio">Volver al inicio</a><span className="footer-bottom">Proyecto académico · Lenguajes y Autómatas II <span>Hecho con lógica y un poco de ritmo.</span></span></footer>
 
-    <dialog ref={dialog} className="module-dialog" aria-labelledby="module-title" onCancel={closeModule} onClick={e => { if (e.target === dialog.current) closeModule(); }}><button className="dialog-close" onClick={closeModule} aria-label="Cerrar"><X /></button><span className="feature-icon">{module === 'tutorial' ? <BookOpen /> : <Code2 />}</span><span className="eyebrow dark">PRÓXIMAMENTE · MÓDULO {module === 'tutorial' ? '2' : '3'}</span><h2 id="module-title">{module === 'tutorial' ? 'Aprende a componer código.' : 'Tu espacio para crear.'}</h2><p>{module === 'tutorial' ? 'El tutorial interactivo se incorporará en el módulo 2. La página principal ya te permite conocer el lenguaje y explorar un ejemplo de su sintaxis.' : 'El editor y la ejecución con el intérprete Java se incorporarán en el módulo 3. Por ahora puedes descargar el ejemplo y usarlo con el intérprete local.'}</p><button className="button dialog-button" onClick={() => { closeModule(); location.hash = 'ejemplo'; }}>Ver ejemplo de código</button></dialog>
+    <dialog ref={dialog} className="module-dialog editor-handoff" aria-labelledby="module-title" onCancel={closeModule} onClick={e => { if (e.target === dialog.current) closeModule(); }}><button className="dialog-close" onClick={closeModule} aria-label="Cerrar"><X /></button><span className="feature-icon"><Code2 /></span><span className="eyebrow dark">PRÓXIMAMENTE · MÓDULO 3</span><h2 id="module-title">{draft ? 'Tu ejemplo está preparado.' : 'Tu espacio para crear.'}</h2><p>La ejecución con Java se incorporará en el módulo 3. El botón Probar código del tutorial prepara el programa completo para ese editor; todavía no lo ejecuta.</p>{draft && <><p className="handoff-notice" role="status">{draftNotice || 'Ejemplo recuperado de esta pestaña.'}</p><label className="draft-label" htmlFor="prepared-code">{draft.title}</label><textarea id="prepared-code" readOnly value={draft.code} spellCheck="false" />{draft.input && <p>Entrada sugerida para escuchar: <code>{draft.input}</code></p>}</>}<button className="button dialog-button" onClick={() => { closeModule(); location.hash = draft ? 'tutorial/' + draft.id : 'tutorial'; }}>Volver al tutorial</button></dialog>
   </>;
 }
 

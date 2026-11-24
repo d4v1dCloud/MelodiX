@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
+  <title id="title">MelodiX</title><desc id="desc">Tu código tiene ritmo. Lenguaje educativo inspirado en la música.</desc>
+  <rect width="1200" height="330" rx="24" fill="#102b28"/>
+  <g fill="none" stroke="#c3f277" opacity=".12"><ellipse cx="1040" cy="165" rx="270" ry="105" transform="rotate(-30 1040 165)"/><ellipse cx="1040" cy="165" rx="220" ry="80" transform="rotate(30 1040 165)"/></g>
+  <rect x="68" y="69" width="78" height="78" rx="22" fill="#c3f277"/>
+  <path d="M87 124V91l20 21 20-21v33" fill="none" stroke="#102b28" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="167" y="130" fill="#ffffff" font-family="Arial,sans-serif" font-size="66" font-weight="700">Melodi<tspan fill="#c3f277">X.</tspan></text>
+  <text x="70" y="211" fill="#c3f277" font-family="Arial,sans-serif" font-size="35" font-weight="700">Tu código tiene ritmo.</text>
+  <text x="70" y="257" fill="#b7cbbf" font-family="Arial,sans-serif" font-size="20">Java + ANTLR4 · React · Aprende, explora y compón.</text>
+  <g fill="#c3f277"><rect x="880" y="159" width="19" height="25" rx="4"/><rect x="914" y="134" width="19" height="75" rx="4"/><rect x="948" y="109" width="19" height="125" rx="4"/><rect x="982" y="145" width="19" height="53" rx="4"/><rect x="1016" y="122" width="19" height="99" rx="4"/><rect x="1050" y="157" width="19" height="29" rx="4"/></g>
+</svg>

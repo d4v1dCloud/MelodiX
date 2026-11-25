@@ -25,3 +25,37 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
+
+  integration:
+    name: Editor y API Java
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: mvn -B package
+      - run: npm --prefix frontend ci
+      - name: Probar ejecucion real y editor
+        shell: bash
+        run: |
+          java -jar target/melodix-1.0-SNAPSHOT.jar > backend-test.log 2>&1 &
+          API_PID=$!
+          npm --prefix frontend run dev > frontend-test.log 2>&1 &
+          WEB_PID=$!
+          trap 'kill "$API_PID" "$WEB_PID" 2>/dev/null || true' EXIT
+          for attempt in {1..40}; do
+            if curl --silent --fail http://127.0.0.1:8080/api/health && curl --silent --fail http://127.0.0.1:5173/api/health; then
+              break
+            fi
+            sleep 1
+          done
+          npm --prefix frontend run test:api
+          npm --prefix frontend test

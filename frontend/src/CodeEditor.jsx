@@ -7,18 +7,18 @@ import { melodixLanguage, melodixHighlight } from './melodix-language';
 import './code-editor.css';
 
 const theme = EditorView.theme({
-  '&': { height: '100%', backgroundColor: '#132e27', color: '#dcebd5' },
+  '&': { height: '100%', backgroundColor: '#26231b', color: '#e8e4d8' },
   '.cm-scroller': { overflow: 'auto', fontFamily: "Consolas, 'Courier New', monospace", fontSize: '14px', lineHeight: '24px' },
-  '.cm-content': { padding: '18px 0', caretColor: '#d6ffad' },
+  '.cm-content': { padding: '18px 0', caretColor: '#ffff66' },
   '.cm-line': { padding: '0 16px' },
-  '.cm-gutters': { backgroundColor: '#112a23', color: '#77967c', border: 'none', minWidth: '44px' },
+  '.cm-gutters': { backgroundColor: '#222019', color: '#867f6c', border: 'none', minWidth: '44px' },
   '.cm-lineNumbers .cm-gutterElement': { padding: '0 9px 0 12px' },
-  '.cm-activeLine': { backgroundColor: '#b7e68a09' },
-  '.cm-activeLineGutter': { color: '#c3f277', backgroundColor: '#1d3b2b' },
-  '.cm-cursor, .cm-dropCursor': { borderLeftColor: '#d6ffad' },
-  '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': { backgroundColor: '#477d5370' },
-  '&.cm-focused': { outline: '2px solid #79a34f', outlineOffset: '-2px' },
-  '.cm-matchingBracket': { backgroundColor: '#5d855447', color: '#e7ffce' },
+  '.cm-activeLine': { backgroundColor: '#dfca9109' },
+  '.cm-activeLineGutter': { color: '#ffff00', backgroundColor: '#322f26' },
+  '.cm-cursor, .cm-dropCursor': { borderLeftColor: '#ffff66' },
+  '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': { backgroundColor: '#6d624470' },
+  '&.cm-focused': { outline: '2px solid #8d7c4d', outlineOffset: '-2px' },
+  '.cm-matchingBracket': { backgroundColor: '#746a4f47', color: '#fff0be' },
 }, { dark: true });
 
 const CodeEditor = forwardRef(function CodeEditor({ value, onChange, onCursorChange, onRun }, ref) {

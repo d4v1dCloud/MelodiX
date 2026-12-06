@@ -41,7 +41,11 @@ public class DiagnosticosTest {
             if (marca < 0) continue;
             nuevosCasos++;
             String categoria = linea.substring(marca + "~ ESPERA: ".length()).trim();
-            String clase = categoria.equals("semantico") ? "Semantico" : "Logico";
+            String clase = switch (categoria) {
+                case "semantico" -> "Semantico";
+                case "matematico" -> "Matematico";
+                default -> "Logico";
+            };
             exigir(diagnosticos.contains("[Error " + clase + " L" + (i + 1) + "]"),
                     "Falta error esperado en linea " + (i + 1) + ": " + linea + "\n" + diagnosticos);
         }

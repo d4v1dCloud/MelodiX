@@ -3,10 +3,10 @@
 <p align="center"><strong>Un lenguaje para aprender. Una idea para componer.</strong><br />Lenguaje educativo inspirado en la música, con intérprete Java y plataforma web en React.</p>
 
 <p align="center">
-<img alt="Java 21" src="https://img.shields.io/badge/Java-21-214C43" />
-<img alt="ANTLR 4.9.2" src="https://img.shields.io/badge/ANTLR-4.9.2-214C43" />
-<img alt="React 19" src="https://img.shields.io/badge/React-19-214C43" />
-<img alt="Vite 7" src="https://img.shields.io/badge/Vite-7-214C43" />
+<img alt="Java 21" src="https://img.shields.io/badge/Java-21-69521d" />
+<img alt="ANTLR 4.9.2" src="https://img.shields.io/badge/ANTLR-4.9.2-69521d" />
+<img alt="React 19" src="https://img.shields.io/badge/React-19-69521d" />
+<img alt="Vite 7" src="https://img.shields.io/badge/Vite-7-69521d" />
 <a href="https://github.com/d4v1dCloud/MelodiX/actions/workflows/frontend.yml"><img alt="Compilación del frontend" src="https://github.com/d4v1dCloud/MelodiX/actions/workflows/frontend.yml/badge.svg" /></a>
 </p>
 
@@ -24,12 +24,26 @@ Proyecto académico de **Lenguajes y Autómatas II**.
 | --- | --- | --- |
 | Intérprete Java | Implementado | Análisis, ejecución y excepciones por categoría |
 | Módulo 1 · Página principal | Implementado | Identidad visual, características, ejemplo y diseño adaptable |
-| Módulo 2 · Tutorial | Implementado | 18 lecciones graduales, lectura guiada, glosario y prácticas |
+| Módulo 2 · Tutorial | Implementado | 8 lecciones con código, salida visible y retos cortos |
 | Módulo 3 · Editor y API | Implementado | Ejecución Java por HTTP, consola, entradas, importación y exportación .mix |
 
 **La ejecución es real.** React envía el programa a una API Java local; ANTLR y el Visitor originales lo ejecutan en un proceso independiente. «Probar código» del tutorial carga el programa y sus entradas en el editor.
 
 ## Inicio rápido
+
+### Iniciar React y Java juntos (recomendado)
+
+Desde la raíz del proyecto, donde están `pom.xml` y el nuevo `package.json`, ejecuta:
+
+```powershell
+npm run dev
+```
+
+Este comando instala las dependencias del frontend si faltan o no coinciden con el lockfile, compila Java, inicia la API y espera a que esté disponible antes de arrancar React. En Windows utiliza el script existente para preparar Maven cuando hace falta. Requiere Node.js 24 y JDK 21; fuera de Windows requiere además Maven instalado.
+
+Abre **http://127.0.0.1:5173/**. Un solo **Ctrl + C** detiene los dos servidores. Si ya tenías alguno abierto en otra terminal, detenlo primero: el comando avisa si los puertos 5173 u 8080 están ocupados y no cierra procesos ajenos.
+
+Se verificaron el arranque conjunto, la respuesta de salud de Java y del proxy Vite, una ejecución real con salida Do4 y la liberación de ambos puertos al detenerlo.
 
 ### Plataforma web
 
@@ -63,15 +77,15 @@ mvn compile
 
 Ejecuta `melodix.Main` desde tu IDE. Por defecto lee `src/test/resources/test.mix`. Puedes pasar un nombre de archivo de esa carpeta y `--sin-arbol` para omitir la ventana del árbol sintáctico.
 
-`test.mix` contiene errores intencionales y la ejecución termina al encontrar el primero. Para probar un ejemplo del tutorial, descárgalo, cópialo a `src/test/resources/` y pasa su nombre a `Main`.
+`test.mix` contiene errores intencionales. El intérprete descarta cada instrucción inválida y continúa para reunir los diagnósticos de las instrucciones ejecutadas. Un eco con errores revisa su bloque una vez y no repite las vueltas restantes. Para probar un ejemplo del tutorial, descárgalo, cópialo a `src/test/resources/` y pasa su nombre a `Main`.
 
 ## Módulo 3: editor y ejecución
 
-Abre **http://127.0.0.1:5173/#editor**. El editor utiliza CodeMirror 6 con resaltado de sintaxis de MelodiX: palabras clave verdes, tipos turquesa, notas amarillas, ritmos rosas, números morados y comentarios atenuados (incluidos bloques de varias líneas). Incluye números de línea, deshacer/rehacer, coincidencia de paréntesis/corchetes y ejecución con Ctrl + Enter. Los colores son una ayuda visual; ANTLR Java sigue validando y ejecutando el programa.
+Abre **http://127.0.0.1:5173/#editor**. El editor utiliza CodeMirror 6 con resaltado de sintaxis de MelodiX: palabras clave amarillas, tipos turquesa, notas amarillas, ritmos rosas, números morados y comentarios atenuados (incluidos bloques de varias líneas). Incluye números de línea, deshacer/rehacer, coincidencia de paréntesis/corchetes y ejecución con Ctrl + Enter. Los colores son una ayuda visual; ANTLR Java sigue validando y ejecutando el programa.
 
-Permite cargar cualquiera de los 18 ejemplos del tutorial, importar archivos `.mix`, exportarlos sin perder su contenido y limpiar el editor o la consola por separado. Antes de reemplazar código existente solicita confirmación.
+Permite cargar cualquiera de los 8 ejemplos del tutorial, importar archivos `.mix`, exportarlos sin perder su contenido y limpiar el editor o la consola por separado. Antes de reemplazar código existente solicita confirmación.
 
-### Arrancar ambos servidores en Windows
+### Alternativa: iniciar cada servidor por separado en Windows
 
 Desde la raíz del proyecto, abre una terminal para Java:
 
@@ -103,7 +117,7 @@ La entrada se prepara antes de ejecutar: no se reejecuta el programa para pedir 
 
 El código y las entradas se guardan como borrador en este navegador, cuando el almacenamiento está disponible. La exportación `.mix` conserva el código; las entradas de consola no forman parte del archivo. Si editas después de ejecutar, la consola señala que su resultado corresponde a una versión anterior.
 
-Los procesos tienen límites de 3 segundos y 64 KiB de salida. Un error o límite finaliza ese programa, mientras el servidor sigue disponible. Consulta el [contrato de la API y las adaptaciones técnicas](docs/API.md) para conocer el transporte, la clasificación de errores y los demás límites.
+Los procesos tienen límites de 3 segundos y 64 KiB de salida. Los errores se reúnen por instrucción; los límites detienen el proceso. El servidor sigue disponible. Consulta el [contrato de la API y las adaptaciones técnicas](docs/API.md) para conocer el transporte, la clasificación de errores y los demás límites.
 
 ## Una primera partitura
 
@@ -122,22 +136,21 @@ Declara una melodía y la muestra tres veces en consola. Cada instrucción termi
 
 ## Tutorial interactivo
 
-El recorrido comienza desde cero: no presupone conocimientos de Java, programación o música. Se divide en cuatro etapas y **18 lecciones**:
+El recorrido comienza desde cero y reúne los temas en **8 lecciones**. No presupone conocimientos de Java, programación o música:
 
 | Etapa | Lecciones |
 | --- | --- |
-| Empieza desde cero | Qué es un programa; abrir, cerrar y terminar; mostrar con sonar; comentarios y nombres |
-| Guarda tus ideas | Primera variable; números; notas; ritmos; melodías; crear y actualizar |
-| Calcula y decide | Operaciones de dos valores; pila y operaciones anidadas; notas y MIDI; decisiones |
-| Combina y practica | Repeticiones; entrada por consola; lectura de errores; composición completa |
+| Empieza | Primer programa; guardar y cambiar datos; calcular |
+| Controla | Leer una entrada; elegir una ruta; repetir instrucciones |
+| Practica | Corregir errores; reto final |
 
-Cada lección presenta un objetivo concreto, explicaciones en lenguaje cotidiano, analogías cuando ayudan y un programa completo. La **lectura guiada** desarma el código en fragmentos con pasos seleccionables; es una explicación educativa, no un simulador de ejecución.
+Cada lección comienza con un programa completo y su salida esperada visible. Debajo, fragmentos de código resaltado explican cada paso con una frase. Un reto pide cambiar algo pequeño y permite abrir el ejemplo en el editor; la solución permanece oculta hasta solicitarla.
 
 Un glosario consultable explica los símbolos y términos sin salir de la lección. Cada tema incorpora un error común, una práctica pequeña con solución desplegable y una pregunta con retroalimentación. Los ejemplos se pueden copiar, descargar como `.mix` o cargar directamente en el editor web.
 
 Las salidas esperadas se identifican como referencias. La lección de errores diferencia léxico, sintaxis, significado, lógica y aritmética, y separa un fragmento incorrecto del programa corregido que sí se puede probar.
 
-El avance de esta edición se guarda por separado del tutorial original, porque sus contenidos y preguntas cambiaron. No se requiere cuenta ni completar temas para consultar otros. En pantallas pequeñas, el índice se puede desplegar; en escritorio permite recorrer las cuatro etapas.
+El avance de esta edición se guarda por separado de las ediciones anteriores, porque sus contenidos y preguntas cambiaron. No se requiere cuenta ni completar temas para consultar otros. En pantallas pequeñas, el índice se puede desplegar.
 
 ## Arquitectura
 
@@ -184,7 +197,7 @@ El editor guarda su espacio de trabajo en localStorage bajo `melodix.editor-work
 | Copia de código | Confirmación de copia al portapapeles |
 | Ejercicio del tutorial | Respuesta correcta y avance guardado en la edición inicial |
 | Preparación para el editor | Código transferido y recuperado de la pestaña |
-| Los 18 ejemplos del tutorial ampliado | Ejecutados con lexer, parser y Visitor Java; salidas coincidentes |
+| Los 8 ejemplos del tutorial compacto | Ejecutados con lexer, parser y Visitor Java; salidas coincidentes |
 | Ejemplo con `escuchar` | Ejecutado con entrada `Re4` |
 | Lectura guiada | Paso seleccionado cambia fragmento y explicación en Chrome |
 | Error ilustrativo | División entre cero: excepción y línea 2 verificadas con Java |
@@ -199,9 +212,9 @@ npm test
 npm run build
 ```
 
-`test:api` incluye 39 comprobaciones con la API real: los 18 ejemplos, todas las categorías de error, entradas válidas e inválidas, ejecuciones simultáneas, límites de tiempo/salida y recuperación del servidor. También verifica el proxy de Vite y los nombres exportados.
+`test:api` incluye los 8 ejemplos con la API real, todas las categorías de error, diagnósticos múltiples, entradas válidas e inválidas, ejecuciones simultáneas, límites de tiempo/salida y recuperación del servidor. También verifica el proxy de Vite y los nombres exportados.
 
-`npm test` ejecuta 7 pruebas de integración del editor y 5 de resaltado en jsdom con peticiones a Java real: código inicial, consola, corrección de errores, localización de líneas, entrada de escuchar, importación/exportación UTF-8, selección de ejemplos, limpieza, persistencia y transferencia desde el tutorial. Se adaptan solamente las funciones de archivo y diálogo que jsdom no implementa; los resultados del intérprete no se simulan.
+`npm test` ejecuta 8 pruebas de integración del editor y 5 de resaltado en jsdom con peticiones a Java real: código inicial, consola, corrección de errores, localización de líneas, entrada de escuchar, importación/exportación UTF-8, selección de ejemplos, limpieza, persistencia y transferencia desde el tutorial. Se adaptan solamente las funciones de archivo y diálogo que jsdom no implementa; los resultados del intérprete no se simulan.
 
 La compilación web, el empaquetado Maven, las 39 comprobaciones de API y las 12 del frontend pasaron localmente. Las pruebas de resaltado cubren comentarios de línea y bloque, notas alteradas, números decimales, identificadores y cambios al editar. CodeMirror real se utiliza también en las pruebas de integración del editor. La revisión visual posterior en Chrome comprobó el editor en ventanas amplia y reducida, la salida del ejemplo inicial, la división entre cero con salto a la línea 2 y escuchar con entrada Re4. Se amplió el campo de nombre de archivo en pantallas pequeñas. También se comprobó visualmente el resaltado de CodeMirror en ventanas amplia y reducida y la ejecución con Ctrl + Enter.
 

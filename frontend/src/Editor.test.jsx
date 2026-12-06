@@ -1,6 +1,6 @@
 import React from 'react';
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom/vitest';
 import Editor from './Editor';
@@ -47,14 +47,83 @@ async function clickRun(user) {
 }
 
 describe('Editor con interprete Java real', () => {
+  it('abre el editor normal desde inicio sin recuperar el reto ni reemplazar el borrador personal', async () => {
+    const user = userEvent.setup();
+    const personalCode = 'personal partitura >>\n  Sol4 sonar .\n<<';
+    localStorage.setItem('melodix.editor-workspace', JSON.stringify({ code: personalCode, filename: 'personal.mix' }));
+    window.location.hash = '#tutorial/introduccion';
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Abrir en el editor' }));
+    await screen.findByRole('complementary', { name: 'Haz un cambio pequeño' });
+    await user.click(screen.getAllByRole('link', { name: 'MelodiX, inicio' })[0]);
+    await screen.findByRole('heading', { name: 'Tu código tiene ritmo.' });
+    await user.click(screen.getByRole('link', { name: 'Abrir editor' }));
+    await screen.findByRole('textbox', { name: 'Código fuente MelodiX' });
+    expect(screen.queryByRole('complementary', { name: 'Haz un cambio pequeño' })).not.toBeInTheDocument();
+    expect(sourceValue()).toBe(personalCode);
+    expect(screen.getByRole('textbox', { name: 'Nombre del archivo' })).toHaveValue('personal.mix');
+  });
+
+  it('distingue ejecutar sin errores de completar el reto con Java real', async () => {
+    const user = userEvent.setup();
+    openEditor({ ...lessons[0], practiceId: 'introduccion' });
+    await clickRun(user);
+    await screen.findByText('Ejecución correcta');
+    expect(screen.queryByText(/¡Reto completado!/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Todavía falta:/)).toBeInTheDocument();
+    changeSource(sourceValue().replace('\n<<', '\n  Re4 sonar .\n<<'));
+    await clickRun(user);
+    await screen.findByText(/¡Reto completado!/);
+    changeSource(sourceValue().replace('Re4 sonar .', 'Mi4 sonar .'));
+    expect(screen.queryByText(/¡Reto completado!/)).not.toBeInTheDocument();
+  });
+
+  it('lleva la consigna de Ahora tu al editor y la conserva junto al borrador', async () => {
+    const user = userEvent.setup();
+    window.location.hash = '#tutorial/introduccion';
+    const page = render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Abrir en el editor' }));
+    await screen.findByRole('complementary', { name: 'Haz un cambio pequeño' });
+    expect(screen.getByRole('complementary', { name: 'Haz un cambio pequeño' })).toHaveTextContent('Agrega Re4 sonar . antes del cierre <<.');
+    expect(sourceValue()).toBe(lessons[0].code);
+    changeSource(sourceValue().replace('\n<<', '\n  Re4 sonar .\n<<'));
+    page.unmount(); openEditor({ ...lessons[0], code: JSON.parse(localStorage.getItem('melodix.tutorial-workspace')).code, practiceId: 'introduccion' });
+    expect(screen.getByRole('complementary', { name: 'Haz un cambio pequeño' })).toHaveTextContent(lessons[0].practice);
+    expect(sourceValue()).toContain('Re4 sonar .');
+    await user.click(screen.getByRole('button', { name: 'Limpiar editor' }));
+    await user.click(screen.getByRole('button', { name: 'Reemplazar', exact: true }));
+    expect(screen.queryByRole('complementary', { name: 'Haz un cambio pequeño' })).not.toBeInTheDocument();
+  });
+
+  it('recorre el tutorial compacto, muestra codigo y salida y guarda el avance', async () => {
+    const user = userEvent.setup();
+    window.location.hash = '#tutorial/introduccion';
+    render(<App />);
+    expect(lessons).toHaveLength(8);
+    expect(screen.getByRole('navigation', { name: 'Lecciones' }).querySelectorAll('a')).toHaveLength(8);
+    expect(screen.getByRole('region', { name: 'Salida esperada' })).toHaveTextContent('Do4');
+    expect(screen.getByRole('heading', { name: 'Así se lee' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ver solución' }));
+    expect(document.getElementById('practice-solution')).toHaveTextContent('Re4 sonar .');
+    await user.click(screen.getByLabelText(lessons[0].options[lessons[0].answer]));
+    await user.click(screen.getByRole('button', { name: 'Comprobar respuesta' }));
+    expect(JSON.parse(localStorage.getItem('melodix.tutorial-progress-v3'))).toEqual(['introduccion']);
+    await user.click(screen.getByRole('button', { name: 'Siguiente lección' }));
+    await screen.findByRole('heading', { name: 'Un valor → un nombre → un tipo' });
+    expect(document.getElementById('practice-solution')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Comprobar respuesta' })).toBeDisabled();
+    expect(screen.getByRole('region', { name: 'Salida esperada' })).toHaveTextContent('negra');
+  });
+
   it('ejecuta el programa inicial y limpia la consola sin borrar el codigo', async () => {
     const user = userEvent.setup(); openEditor();
+    expect(screen.queryByLabelText('Entradas del programa')).not.toBeInTheDocument();
     await screen.findByRole('button', { name: 'Java conectado' });
     await clickRun(user);
     await screen.findByText('Ejecución correcta');
-    expect(screen.getByText('Do4', { selector: '.program-output' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Ver registro completo del intérprete' }));
-    expect(screen.getByText(/INICIO DE COMPOSICIÓN/, { selector: '.interpreter-logs' })).toBeInTheDocument();
+    expect(screen.getByText('Do4\n7.0', { selector: '.program-output', normalizer: text => text })).toBeInTheDocument();
+    expect(document.querySelector('.interpreter-logs')).toBeNull();
+    expect(document.querySelector('.toggle-logs')).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Limpiar consola' }));
     expect(sourceValue()).toBe(demo);
     expect(screen.queryByText('Ejecución correcta')).not.toBeInTheDocument();
@@ -76,7 +145,21 @@ describe('Editor con interprete Java real', () => {
     expect(screen.getByText('5.0', { selector: '.program-output' })).toBeInTheDocument();
   });
 
-  it('recibe un ejemplo del tutorial, usa escuchar y rechaza una entrada incompatible', async () => {
+  it('muestra todos los errores de una ejecucion y permite navegar a cada linea', async () => {
+    const user = userEvent.setup(); openEditor();
+    changeSource('errores partitura >>\n  ausente sonar .\n  10,0,/ sonar .\n  >> Do4 sonar . << [0] eco .\n<<');
+    await clickRun(user);
+    await screen.findByText('Error matemático');
+    expect(screen.getByText('Error semántico')).toBeInTheDocument();
+    expect(screen.getByText('Error lógico')).toBeInTheDocument();
+    expect(document.querySelectorAll('.diagnostic')).toHaveLength(3);
+    for (const line of [2, 3, 4]) {
+      await user.click(screen.getByRole('button', { name: `Ir a línea ${line}` }));
+      expect(sourceView().state.doc.lineAt(sourceView().state.selection.main.from).number).toBe(line);
+    }
+  });
+
+  it('recibe un ejemplo del tutorial y usa su entrada preparada', async () => {
     const user = userEvent.setup();
     const lesson = lessons.find(item => item.id === 'entrada-salida');
     const draft = { ...lesson, input: 'Re4' };
@@ -84,14 +167,10 @@ describe('Editor con interprete Java real', () => {
     openEditor(draft);
     expect(sourceValue()).toBe(lesson.code);
     expect(sessionStorage.getItem(DRAFT_KEY)).toBeNull();
-    expect(screen.getByLabelText('Entradas del programa')).toHaveValue('Re4');
     await clickRun(user);
     await screen.findByText('Ejecución correcta');
     expect(screen.getByText('Re4', { selector: '.program-output' })).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Entradas del programa'), { target: { value: 'p' } });
-    await clickRun(user);
-    await screen.findByText('Error semántico');
-    expect(screen.getByText('Valor [p] incompatible con [nota].')).toBeInTheDocument();
+
   });
 
   it('importa UTF-8 .mix, confirma reemplazo y exporta el mismo contenido', async () => {
@@ -125,21 +204,17 @@ describe('Editor con interprete Java real', () => {
     expect(sourceValue()).toBe(demo);
     await user.click(screen.getByRole('button', { name: 'Cargar ejemplo' }));
     await user.click(screen.getByRole('button', { name: 'Reemplazar', exact: true }));
-    expect(screen.getByLabelText('Entradas del programa')).toHaveValue('Re4');
     await user.click(screen.getByRole('button', { name: 'Limpiar editor' }));
     await user.click(screen.getByRole('button', { name: 'Reemplazar', exact: true }));
     expect(sourceValue()).toBe('');
-    expect(screen.getByLabelText('Entradas del programa')).toHaveValue('');
     expect(screen.getByRole('button', { name: 'Ejecutar programa' })).toBeDisabled();
   });
 
-  it('guarda el codigo y entradas al salir y los recupera en la siguiente visita', async () => {
+  it('guarda el codigo al salir y lo recupera en la siguiente visita', async () => {
     const view = openEditor();
     changeSource('guardado partitura >>\n Mi4 sonar .\n<<');
-    fireEvent.change(screen.getByLabelText('Entradas del programa'), { target: { value: 'Re4\n3' } });
     view.unmount(); openEditor();
     expect(sourceValue()).toBe('guardado partitura >>\n Mi4 sonar .\n<<');
-    expect(screen.getByLabelText('Entradas del programa')).toHaveValue('Re4\n3');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Java conectado' })).toBeInTheDocument());
   });
 
@@ -150,7 +225,6 @@ describe('Editor con interprete Java real', () => {
     await user.click(screen.getByRole('button', { name: 'Probar código' }));
     await waitFor(() => expect(sourceValue()).toBe(lessons.find(lesson => lesson.id === 'entrada-salida').code));
     expect(window.location.hash).toBe('#editor');
-    expect(screen.getByLabelText('Entradas del programa')).toHaveValue('Re4');
     await clickRun(user);
     await screen.findByText('Ejecución correcta');
     expect(screen.getByText('Re4', { selector: '.program-output' })).toBeInTheDocument();

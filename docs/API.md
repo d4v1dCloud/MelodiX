@@ -34,7 +34,7 @@ Una solicitud válida devuelve HTTP 200 tanto para un programa correcto como par
 }
 ```
 
-`output` reúne los valores impresos por `sonar`; `logs` conserva también declaraciones, cálculos, peticiones de entrada y errores originales. La consola web permite consultar ambos. La salida anterior a un error se conserva.
+`output` reúne los valores impresos por `sonar`; `logs` conserva también declaraciones, cálculos, peticiones de entrada y errores originales. La consola web permite consultar ambos. Se conserva la salida de las instrucciones válidas, incluidas las posteriores a un error. Cada instrucción inválida se descarta sin guardar su resultado. Los ciclos con errores terminan después de revisar las instrucciones de esa vuelta; no se repiten los mismos fallos. Solo se evalúa la rama seleccionada en cada decisión. Si hay errores léxicos o sintácticos, se reúnen los diagnósticos de ANTLR y no se ejecuta el árbol inválido.
 
 Cada error incluye `type`, `message` y, si están disponibles, `line` y `column` (a partir de 1). Los errores semánticos, lógicos y matemáticos del Visitor conservan su línea original; los errores léxicos y sintácticos incluyen columna. Tipos: `lexico`, `sintactico`, `semantico`, `logico`, `matematico`, `tiempo`, `limite` y `ejecucion`.
 
@@ -55,12 +55,12 @@ Estas respuestas incluyen `message`. Los errores del programa no se confunden co
 
 ## Adaptaciones y límites
 
-Se agregaron `melodix.web.ApiServer` y `melodix.web.InterpreterWorker`. No se cambió la gramática, `Main`, el Visitor ni las clases de excepciones originales.
+Se agregaron `melodix.web.ApiServer` y `melodix.web.InterpreterWorker`. Se conserva la gramática y las clases de excepciones. `Main` y el Visitor permiten reunir varios diagnósticos sin terminar en el primer error.
 
 1. La API recibe JSON y crea una JVM independiente para cada programa.
 2. El Worker lee el código con `CharStreams.fromString`, realiza el análisis léxico y sintáctico con las clases ANTLR existentes y evita ejecutar un árbol con errores.
 3. Las entradas suministradas se conectan a `System.in` antes de construir el Visitor; su `Scanner` sigue leyendo una línea por instrucción.
-4. El Worker llama al Visitor original. Su `System.exit(1)` termina únicamente la JVM de ese programa. El servidor permanece disponible.
+4. El Worker llama al Visitor, que captura las excepciones por instrucción. Al terminar devuelve código 1 si encontró errores, 2 si falló el análisis léxico o sintáctico y 0 si terminó correctamente. El servidor permanece disponible.
 5. La API captura el registro, organiza los diagnósticos y devuelve JSON. El Worker configura sus streams explícitamente en UTF-8 para conservar los acentos también en Windows.
 
 Cada proceso tiene 64 MiB de heap y un límite de ejecución de 3 segundos. La API limita el código a 64 KiB, las entradas a 16 KiB, el cuerpo JSON a 128 KiB y el registro capturado a 64 KiB. Permite dos ejecuciones simultáneas, sin compartir variables ni entradas. Si se supera tiempo o salida se destruye el proceso y se informa el límite alcanzado.

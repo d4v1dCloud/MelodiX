@@ -260,10 +260,10 @@ decisionesInvalidas partitura >>
     [1;protegidamelodia] >> >> 101 sonar . << verso >> 102 sonar . << puente >> 103 sonar . << estribillo << acorde . ~ ESPERA: semantico
 
     ~ No puede evaluarse la comparacion: el divisor es 0 y se intenta dividir entre cero.
-    [1,0,/;1] >> >> 101 sonar . << verso >> 102 sonar . << puente >> 103 sonar . << estribillo << acorde . ~ ESPERA: logico
+    [1,0,/;1] >> >> 101 sonar . << verso >> 102 sonar . << puente >> 103 sonar . << estribillo << acorde . ~ ESPERA: matematico
 
     ~ No puede evaluarse la comparacion: el divisor es 0 y se intenta dividir entre cero.
-    [1;1,0,/] >> >> 101 sonar . << verso >> 102 sonar . << puente >> 103 sonar . << estribillo << acorde . ~ ESPERA: logico
+    [1;1,0,/] >> >> 101 sonar . << verso >> 102 sonar . << puente >> 103 sonar . << estribillo << acorde . ~ ESPERA: matematico
 
 <<
 
@@ -301,14 +301,14 @@ ecosInvalidos partitura >>
     >> 201 sonar . << [999999999999] eco . ~ ESPERA: logico
 
     ~ No puede calcularse la cantidad del eco: el divisor es 0 y se divide entre cero.
-    >> 201 sonar . << [1,0,/] eco . ~ ESPERA: logico
+    >> 201 sonar . << [1,0,/] eco . ~ ESPERA: matematico
 
     ~ El eco se ejecuta una vez, pero dentro se consulta [ausenteDentroEco], que no fue declarada.
     >> ausenteDentroEco sonar . ~ ESPERA: semantico
     << [1] eco .
 
     ~ La cantidad del eco es valida, pero dentro del bloque se intenta dividir 1 entre 0.
-    >> 1,0,/ sonar . ~ ESPERA: logico
+    >> 1,0,/ sonar . ~ ESPERA: matematico
     << [1] eco .
 
 <<
@@ -318,28 +318,28 @@ divisionesInvalidas partitura >>
     0 -> divisorCero : compas .
 
     ~ Division por cero: el divisor es 0; la instruccion se cancela sin guardar un resultado falso.
-    0,0,/ sonar . ~ ESPERA: logico
+    0,0,/ sonar . ~ ESPERA: matematico
 
     ~ Division por cero: el divisor es 0; la instruccion se cancela sin guardar un resultado falso.
-    10,0,/ sonar . ~ ESPERA: logico
+    10,0,/ sonar . ~ ESPERA: matematico
 
     ~ Division por cero: divisorCero contiene 0; la instruccion se cancela sin guardar un resultado falso.
-    10,divisorCero,/ sonar . ~ ESPERA: logico
+    10,divisorCero,/ sonar . ~ ESPERA: matematico
 
     ~ Division por cero: 3 - 3 produce 0 y queda como divisor; la instruccion se cancela sin guardar un resultado falso.
-    10,(3,3,-),/ sonar . ~ ESPERA: logico
+    10,(3,3,-),/ sonar . ~ ESPERA: matematico
 
     ~ Division por cero: el divisor es 0; la instruccion se cancela sin guardar un resultado falso.
-    (5,0,/),2,+ sonar . ~ ESPERA: logico
+    (5,0,/),2,+ sonar . ~ ESPERA: matematico
 
     ~ Division por cero: Silencio se convierte en 0 en este visitor; la instruccion se cancela sin guardar un resultado falso.
-    10,Silencio,/ sonar . ~ ESPERA: logico
+    10,Silencio,/ sonar . ~ ESPERA: matematico
 
     ~ Division por cero: el divisor es 0; la instruccion se cancela sin guardar un resultado falso.
-    10,0,/ -> protegidacompas . ~ ESPERA: logico
+    10,0,/ -> protegidacompas . ~ ESPERA: matematico
 
     ~ Division por cero: el divisor es 0; la instruccion se cancela sin guardar un resultado falso.
-    10,0,/ -> nuevaDivision : compas . ~ ESPERA: logico
+    10,0,/ -> nuevaDivision : compas . ~ ESPERA: matematico
 
 <<
 
@@ -347,17 +347,17 @@ divisionesInvalidas partitura >>
 rangoInvalido partitura >>
 
     ~ Este literal supera el rango finito de double; Java lo convierte en infinito y el visitor lo rechaza.
-    9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 sonar . ~ ESPERA: logico
+    9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 sonar . ~ ESPERA: matematico
     100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 -> numeroGrande : compas .
 
     ~ 10^200 por 10^200 produce 10^400, fuera del rango finito de double; no se imprime ni guarda ese resultado.
-    numeroGrande,numeroGrande,* sonar . ~ ESPERA: logico
+    numeroGrande,numeroGrande,* sonar . ~ ESPERA: matematico
 
     ~ 10^200 por 10^200 produce 10^400, fuera del rango finito de double; no se imprime ni guarda ese resultado.
-    numeroGrande,numeroGrande,* -> desbordado : compas . ~ ESPERA: logico
+    numeroGrande,numeroGrande,* -> desbordado : compas . ~ ESPERA: matematico
 
     ~ 10^200 por 10^200 produce 10^400, fuera del rango finito de double; no se imprime ni guarda ese resultado.
-    numeroGrande,numeroGrande,* -> protegidacompas . ~ ESPERA: logico
+    numeroGrande,numeroGrande,* -> protegidacompas . ~ ESPERA: matematico
 
 <<
 

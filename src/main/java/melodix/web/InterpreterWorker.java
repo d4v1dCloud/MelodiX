@@ -36,13 +36,13 @@ public final class InterpreterWorker {
         lexer.addErrorListener(listener);
         var tokens = new CommonTokenStream(lexer);
         tokens.fill();
-        if (errors[0] != 0) System.exit(2);
-
         var parser = new MelodiXParser(tokens);
         parser.removeErrorListeners();
         parser.addErrorListener(listener);
         var tree = parser.programa();
         if (errors[0] != 0) System.exit(2);
-        new MelodiXCustomVisitor().visit(tree);
+        var visitor = new MelodiXCustomVisitor();
+        visitor.visit(tree);
+        if (visitor.getCantidadErrores() > 0) System.exit(1);
     }
 }

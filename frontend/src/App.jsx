@@ -37,7 +37,7 @@ export default function App() {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState('');
   const [isTutorial, setIsTutorial] = useState(() => location.hash.startsWith('#tutorial'));
-  const [draft, setDraft] = useState(loadDraft);
+  const [draft, setDraft] = useState(() => location.hash === '#editor' ? loadDraft() : null);
   const [isEditor, setIsEditor] = useState(() => location.hash === '#editor');
   const copyTimer = useRef(null);
   useEffect(() => () => clearTimeout(copyTimer.current), []);
@@ -66,12 +66,16 @@ export default function App() {
     const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'primera-composicion.mix'; anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  function prepareExample(lesson) {
-    const nextDraft = { id: lesson.id, code: lesson.code, input: lesson.input || '', title: lesson.title };
+  function prepareExample(lesson, { practice = false } = {}) {
+    const nextDraft = { id: lesson.id, code: lesson.code, input: lesson.input || '', title: lesson.title, practiceId: practice ? lesson.id : null };
     setDraft(nextDraft);
     try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(nextDraft)); }
     catch { /* El borrador tambien se transfiere en memoria. */ }
     location.hash = 'editor';
+  }
+  function openEditor() {
+    setDraft(null);
+    try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* El editor tambien funciona sin almacenamiento. */ }
   }
 
   return <>
@@ -83,7 +87,7 @@ export default function App() {
         <a href="#lenguaje" onClick={() => setMenuOpen(false)}>El lenguaje</a>
         <a href="#ejemplo" onClick={() => setMenuOpen(false)}>Código de ejemplo</a>
         <a href="#tutorial">Tutorial</a>
-        <a className="nav-editor" href="#editor"><Code2 size={17} /> Abrir editor</a>
+        <a className="nav-editor" href="#editor" onClick={openEditor}><Code2 size={17} /> Abrir editor</a>
       </nav>
     </div></header>
 
@@ -91,7 +95,7 @@ export default function App() {
       {isEditor ? <Editor draft={draft} initialCode={example} onDraftConsumed={() => setDraft(null)} /> : isTutorial ? <Tutorial Highlight={Highlight} onTry={prepareExample} /> : <>
       <section className="hero"><div className="container hero-grid">
         <div className="hero-copy"><span className="eyebrow"><span className="tiny-wave" aria-hidden="true">▂▅▃▇▂</span> PROGRAMACIÓN CON ACENTO MUSICAL</span>
-          <h1>Tu código<br />tiene <span>ritmo.</span></h1>
+          <h1 aria-label="Tu código tiene ritmo.">Tu código<br />tiene <span aria-hidden="true">r<svg className="title-note" viewBox="-5 0 20 64" focusable="false"><path d="M5 60V12" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" /><ellipse cx="10" cy="10" rx="9" ry="6.5" transform="rotate(-25 10 10)" fill="currentColor" /></svg>tmo.</span></h1>
           <p>Una forma distinta de aprender a programar.<br className="desktop-break" /> Escribe partituras, conecta ideas y dale estructura a tu próxima composición con MelodiX.</p>
           <div className="hero-actions"><a className="button primary" href="#tutorial"><BookOpen size={18} /> Conoce el lenguaje</a><a className="button secondary" href="#ejemplo"><Code2 size={18} /> Mira el código</a></div>
           <div className="hero-footnote"><span>.mix</span> Tu primera composición empieza con una idea.</div>
@@ -117,7 +121,7 @@ export default function App() {
         <div className="code-card"><div className="code-toolbar"><span><span className="window-dots" aria-hidden="true"><i /><i /><i /></span><span>primera-composicion.mix</span></span><button onClick={copyCode} aria-label="Copiar código de ejemplo">{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? 'Copiado' : 'Copiar'}</button></div><pre tabIndex="0" aria-label="Código de ejemplo en MelodiX"><code><Highlight text={example} /></code></pre><div className="code-footer"><span>MelodiX <span className="separator">/</span> Ejemplo de sintaxis</span><button onClick={downloadExample}><Download size={15} /> Descargar .mix</button></div><span className="sr-only" role="status">{copied ? 'Código copiado al portapapeles.' : copyError}</span>{copyError && <p className="copy-error">{copyError}</p>}</div>
       </div></section>
 
-      <section className="container explore-section"><div className="explore-banner"><div><span className="eyebrow">EL SIGUIENTE COMPÁS</span><h2>De la curiosidad<br />a tu primera partitura.</h2><p>Descubre la sintaxis y prepara tus propias ideas en MelodiX.</p></div><div className="explore-actions"><a className="button primary" href="#tutorial"><BookOpen size={18} /> Explorar tutorial</a><a className="button secondary" href="#editor"><Code2 size={18} /> Ir al editor</a><span>Tutorial y editor disponibles en tu computadora.</span></div><span className="banner-note" aria-hidden="true">𝄞</span></div></section>
+      <section className="container explore-section"><div className="explore-banner"><div><span className="eyebrow">EL SIGUIENTE COMPÁS</span><h2>De la curiosidad<br />a tu primera partitura.</h2><p>Descubre la sintaxis y prepara tus propias ideas en MelodiX.</p></div><div className="explore-actions"><a className="button primary" href="#tutorial"><BookOpen size={18} /> Explorar tutorial</a><a className="button secondary" href="#editor" onClick={openEditor}><Code2 size={18} /> Ir al editor</a><span>Tutorial y editor disponibles en tu computadora.</span></div><span className="banner-note" aria-hidden="true">𝄞</span></div></section>
       </>}
     </main>
     <footer className="container footer"><Logo small /><p>Un lenguaje para aprender. Una idea para componer.</p><a href="#inicio">Volver al inicio</a><span className="footer-bottom">Proyecto académico · Lenguajes y Autómatas II <span>Hecho con lógica y un poco de ritmo.</span></span></footer>

@@ -53,10 +53,43 @@ test('API Java real y ejemplos del tutorial', async t => {
     assert.equal(result.success, true, result.logs);
     assert.equal(result.output, 'Mi4\n3.0');
   });
-  await t.test('los errores conservan la salida anterior sin ejecutar lo siguiente', async () => {
+  await t.test('descarta la instruccion invalida y continua con las siguientes', async () => {
     const result = await execute(program('Do4 sonar . 1,0,/ sonar . Re4 sonar .'));
-    assert.equal(result.output, 'Do4');
+    assert.equal(result.output, 'Do4\nRe4');
     assert.equal(result.errors[0].type, 'matematico');
+  });
+  await t.test('reune errores semanticos, matematicos, logicos y de escuchar con sus lineas', async () => {
+    const result = await execute(program([
+      'Do4 -> tono : nota .',
+      'tono escuchar .',
+      '10,0,/ -> fallo : compas .',
+      'ausente sonar .',
+      '>> Do4 sonar . << [0] eco .',
+      'tono escuchar .',
+      'tono sonar .',
+      '999 sonar .',
+    ].join('\n')), 'p\nRe4');
+    assert.equal(result.success, false);
+    assert.equal(result.exitCode, 1);
+    assert.deepEqual(result.errors.map(({ type, line }) => [type, line]), [
+      ['semantico', 3], ['matematico', 4], ['semantico', 5], ['logico', 6],
+    ]);
+    assert.equal(result.output, 'Re4\n999.0');
+    assert.doesNotMatch(result.logs, /\[Declaracion\] Creando \[fallo\]/);
+  });
+  await t.test('un eco con errores revisa el bloque una vez y continua fuera del ciclo', async () => {
+    const result = await execute(program('>>\n ausente sonar .\n 1,0,/ sonar .\n<< [1000000] eco .\nRe4 sonar .'));
+    assert.deepEqual(result.errors.map(error => error.type), ['semantico', 'matematico']);
+    assert.equal(result.output, 'Re4');
+    assert.equal(result.timedOut, false);
+    assert.equal(result.truncated, false);
+  });
+  await t.test('reune errores lexicos y sintacticos sin ejecutar un arbol invalido', async () => {
+    const result = await execute(program('@\n$\nDo4 sonar\nRe4 sonar'));
+    assert.ok(result.errors.filter(error => error.type === 'lexico').length >= 2, result.logs);
+    assert.ok(result.errors.some(error => error.type === 'sintactico'), result.logs);
+    assert.equal(result.output, '');
+    assert.equal(result.exitCode, 2);
   });
   await t.test('dos procesos no comparten variables ni entrada', async () => {
     const source = program('1 -> valor : compas . valor escuchar . valor sonar .');

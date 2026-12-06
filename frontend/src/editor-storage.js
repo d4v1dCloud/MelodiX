@@ -1,5 +1,6 @@
 export const DRAFT_KEY = 'melodix.editor-draft';
 export const WORKSPACE_KEY = 'melodix.editor-workspace';
+export const TUTORIAL_WORKSPACE_KEY = 'melodix.tutorial-workspace';
 export const MAX_SOURCE_BYTES = 64 * 1024;
 export const MAX_INPUT_BYTES = 16 * 1024;
 export const byteLength = text => new TextEncoder().encode(text).length;

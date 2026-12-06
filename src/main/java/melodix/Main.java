@@ -55,16 +55,12 @@ public class Main {
                 );
             });
 
-            if (erroresSintaxis[0] != 0) {
-                System.err.println("No se ejecuta " + file + " porque contiene errores lexicos.");
-                continue;
-            }
             MelodiXParser parser = new MelodiXParser(tokens);
             parser.removeErrorListeners();
             parser.addErrorListener(diagnosticos);
             MelodiXParser.ProgramaContext tree = parser.programa();
             if (erroresSintaxis[0] != 0) {
-                System.err.println("No se ejecuta el archivo porque contiene errores de sintaxis.");
+                System.err.println("No se ejecuta el archivo porque contiene errores lexicos o de sintaxis.");
                 continue;
             }
             if (mostrarArbol) Trees.inspect(tree, parser);

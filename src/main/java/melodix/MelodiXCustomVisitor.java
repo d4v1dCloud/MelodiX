@@ -13,7 +13,12 @@ public class MelodiXCustomVisitor extends MelodiXBaseVisitor<Object> {
     public final HashMap<String, Object> variables = new HashMap<>();
     private final HashMap<String, String> tipos = new HashMap<>();
 
-    // Los errores semanticos y logicos detienen la ejecucion del programa.
+    // Una instruccion invalida se descarta; las siguientes pueden aportar mas diagnosticos.
+    private int cantidadErrores;
+
+    public int getCantidadErrores() {
+        return cantidadErrores;
+    }
 
     private void validarTipo(String tipo, Object valor, int linea) {
         boolean valido = false;
@@ -78,9 +83,8 @@ public class MelodiXCustomVisitor extends MelodiXBaseVisitor<Object> {
         }
         return 0;
         } catch (ErrorSemanticoException | ErrorLogicoException | ArithmeticException e) {
+            cantidadErrores++;
             System.err.println(e.getClass().getSimpleName() + ": " + e.getMessage());
-            System.err.println("Ejecucion detenida por el error anterior.");
-            System.exit(1);
             return 0;
         }
     }
@@ -320,7 +324,10 @@ public class MelodiXCustomVisitor extends MelodiXBaseVisitor<Object> {
             throw new ErrorLogicoException(ctx.expresion().getStart().getLine(), "Las repeticiones deben ser un entero positivo dentro de rango.");
         int veces = (int) cantidad;
         for (int i = 0; i < veces; i++) {
+            int erroresAntes = cantidadErrores;
             visit(ctx.bloque());
+            // El bloque ya reviso sus instrucciones. No repetir un ciclo que fallo.
+            if (cantidadErrores > erroresAntes) break;
         }
         return 0;
     }

@@ -1,0 +1,10 @@
+{
+  "name": "melodix",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "start": "npm run dev"
+  },
+  "engines": { "node": "^22.13.0 || ^24.0.0 || >=26.0.0" }
+}
